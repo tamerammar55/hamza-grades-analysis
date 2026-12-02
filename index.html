@@ -910,6 +910,13 @@ kbd{font:600 10.5px/1 var(--font);border:1px solid var(--line-2);border-bottom-w
 .mt-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mt-2>div{border:1px solid var(--line);border-radius:8px;padding:10px 14px}
 .mt-ol{margin:4px 0;padding-inline-start:26px}.mt-ol li{margin:3px 0}
 @media screen and (max-width:760px){ .mt-2{grid-template-columns:1fr} }
+.mt-edit{margin:10px 0 16px;border:2px dashed #c9a13b;background:#fffaf0}.mt-edit summary{cursor:pointer;padding:4px 0}
+.mt-edit h4{margin:12px 0 6px;font-size:14px}
+.mt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;margin-top:10px}.mt-grid label,.mt-grid2 label,.mt-full{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.mt-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.mt-full{margin-top:10px}
+.mt-edit textarea{width:100%;font:inherit;font-size:13px;line-height:1.6}
+.mt-ab{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0;font-size:13px}.mt-ab label{display:flex;gap:4px;align-items:center;font-weight:400}
+@media screen and (max-width:900px){ .mt-grid{grid-template-columns:1fr 1fr} .mt-grid2{grid-template-columns:1fr} }
 @media screen and (max-width:960px){ .nn-read,.nn-grp{grid-template-columns:1fr} .nn-cards{grid-template-columns:1fr 1fr} }
 
 .sig-img{display:block;height:54px;max-width:170px;object-fit:contain;margin:4px auto 0}
@@ -6609,24 +6616,37 @@ function nnMtMembers(){ nnEnsureCommittee();
   const L=String(SETTINGS.committee||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{ const [n,r]=x.split(/\s*[—–-]\s*/); return {n, r:r||'عضو'}; });
   return L.length>=3 ? L : NN_COMMITTEE.map(([n,r])=>({n,r}));
 }
+// تعديلات اللجنة على المحضر (تُحفظ مع بيانات العام)
+const nnMtGet = id => ((YEARS[currentYear]&&YEARS[currentYear].cards.nnmt)||{})[id]||{};
+const nnMtSet = (id, fn) => { const c=YEARS[currentYear].cards; c.nnmt=c.nnmt||{}; const o=c.nnmt[id]=c.nnmt[id]||{}; fn(o); };
+const NN_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const nnMtDate = d => { if(!d) return ''; const [y,m,dd]=String(d).split('-'); return y&&m&&dd?`${dd}/${m}/${y}`:d; };
+const nnMtDay = d => { if(!d) return ''; const t=new Date(d+'T12:00:00'); return isNaN(t)?'':NN_DAYS[t.getDay()]; };
+const NN_FST={done:'نُفّذت', partial:'نُفّذت جزئياً', not:'لم تُنفّذ'};
+let NN_MT_LAST=null;
 function nnMeetingHtml(m){
   const y=currentYear, f=x=>x==null?'—':r1(x)+'%', sg=d=>d==null?'—':(d>0?'+':'')+r1(d);
   const S2=(t,b)=>sec(t,b), tick=v=>v===true?'✓':'', ctick=v=>v===false?'✓':'';
   const coordOf=l=>coordName(l)||'منسق المادة';
-  const head=`<table class="mt-h"><tr><th>اليوم</th><td class="fill"></td><th>التاريخ</th><td class="fill"></td><th>الساعة</th><td class="fill"></td><th>مكان الاجتماع</th><td>قاعة الاجتماعات</td></tr>
-    <tr><th>الاجتماع بقيادة</th><td>مدير المدرسة</td><th>الفئة المستهدفة</th><td>لجنة التحصيل الأكاديمي</td><th>نوع الاجتماع</th><td>عام</td><th>حالة الاجتماع</th><td>دوري</td></tr>
+  const E=nnMtGet(m.id), H_=E.head||{};
+  const head=`<table class="mt-h"><tr><th>اليوم</th><td class="fill">${esc(H_.day||nnMtDay(H_.date))}</td><th>التاريخ</th><td class="fill">${esc(nnMtDate(H_.date))}</td><th>الساعة</th><td class="fill">${esc(H_.time||'')}</td><th>مكان الاجتماع</th><td>${esc(H_.place||'قاعة الاجتماعات')}</td></tr>
+    <tr><th>الاجتماع بقيادة</th><td>${esc(H_.lead||'مدير المدرسة')}</td><th>الفئة المستهدفة</th><td>لجنة التحصيل الأكاديمي</td><th>نوع الاجتماع</th><td>${esc(H_.type||'عام')}</td><th>حالة الاجتماع</th><td>${esc(H_.status||'دوري')}</td></tr>
     <tr><th>موضوع الاجتماع</th><td colspan="7"><b>${esc(nnMtTitle(m))}</b> — الشبكة الوطنية، العام الأكاديمي ${esc(y)}</td></tr></table>`;
   const list=nnMeetings(), idx=list.findIndex(x=>x.id===m.id), prevM=idx>0?list[idx-1]:null;
   let h='', recs=[], agenda=[];
-  const prevRecs=()=>{ if(!prevM) return []; if(prevM.kind==='post'){ const PM=nnModel(prevM.k); return nnMtRecs(PM, nnReading(PM, nnPrevKey(prevM.k)?nnModel(nnPrevKey(prevM.k)):null, null)); }
+  const prevRecs=()=>{ if(!prevM) return []; const PE=nnMtGet(prevM.id); const gen=prevRecs0(); if(PE.recs!=null){ return String(PE.recs).split('\n').map(x=>x.trim()).filter(Boolean).map(t=>gen.find(g=>g.t===t)||{t}); } return gen; };
+  const prevRecs0=()=>{ if(!prevM) return []; if(prevM.kind==='post'){ const PM=nnModel(prevM.k); return nnMtRecs(PM, nnReading(PM, nnPrevKey(prevM.k)?nnModel(nnPrevKey(prevM.k)):null, null)); }
     const fc=nnForecast(prevM.k); return fc?nnMtPreRecs(fc):[]; };
-  const followTbl=(items, M)=>{ const fl=nnMtFollow(items, M); return fl.length ? T('<th>م</th><th class="l">التوصية</th><th>نُفّذ / تحقق</th><th>لم يُنفّذ</th><th class="l">الملاحظات</th>', fl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.t)}</td><td>${tick(r.st)}</td><td>${ctick(r.st)}</td><td class="l">${esc(r.note)}</td></tr>`).join(''),'','dense') : '<p class="note">لا توجد توصيات سابقة مسجّلة في المنصة (أول اجتماع في العام).</p>'; };
+  let FOLLOW=[];
+  const followTbl=(items, M)=>{ const fl=nnMtFollow(items, M).map((r,i)=>{ const e=(E.follow||{})[i]||{}; return {...r, fst:e.st||'done', fnote:e.note!=null?e.note:r.note}; }); FOLLOW=fl;
+    return fl.length ? T('<th>م</th><th class="l">التوصية</th><th>نُفّذت</th><th>لم تُنفّذ</th><th class="l">الملاحظات</th>', fl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.t)}</td><td>${r.fst==='done'?'✓':r.fst==='partial'?'جزئياً':''}</td><td>${r.fst==='not'?'✓':''}</td><td class="l">${esc(r.fnote)}</td></tr>`).join(''),'','dense') : '<p class="note">لا توجد توصيات سابقة مسجّلة في المنصة (أول اجتماع في العام).</p>'; };
+  const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
   if(m.kind==='pre'){
     const fc=nnForecast(m.k); if(!fc) return '';
     const B=fc.B, bl=fc.base.rk==='final'?`النتائج النهائية ${fc.base.y}`:`${NN_RLABEL[fc.base.rk]} ${fc.base.y}`;
     agenda=['متابعة توصيات الاجتماع السابق.',`قراءة نتائج ${bl} أساساً للاستعداد.`,`توقعات اللجنة لنتائج ${NN_RLABEL[m.k]}.`,'المواد والشعب والطلاب الأكثر عرضة لعدم تحقيق المستهدف.',`خطة الاستعداد لـ${NN_RLABEL[m.k]}.`,'ما يستجد من أعمال.'];
     h+=S2('متابعة توصيات الاجتماع السابق', followTbl(prevRecs(), null));
-    h+=S2('بنود الاجتماع', `<ol class="mt-ol">${agenda.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`);
+    const agenda0=agenda; if(E.agenda!=null) agenda=lines(E.agenda); h+=S2('بنود الاجتماع', `<ol class="mt-ol">${agenda.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`); var AG0=agenda0;
     const R0=nnReading(B,null,null);
     h+=S2(`قراءة نتائج ${bl}`, `<p>${esc(nnExecSummary(B,null,null))}</p><div class="mt-2"><div><b>نقاط القوة</b><ul class="ul">${R0.pos.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>نقاط الضعف</b><ul class="ul">${R0.neg.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`);
     h+=S2(`توقعات اللجنة لنتائج ${NN_RLABEL[m.k]}`, `<p class="note">طريقة التوقع: ${esc(fc.method)}.</p>`
@@ -6649,7 +6669,7 @@ function nnMeetingHtml(m){
     agenda=['متابعة توصيات الاجتماع السابق.',`عرض نتائج ${lbl} (التقرير الكمي).`,'المقارنة بالتقرير السابق وبالعام الماضي.','مقارنة النتائج بتوقعات اللجنة.','التحليل الوصفي: نقاط القوة ونقاط الضعف والتحديات.','الشعب والطلاب ذوو الأولوية في المتابعة.','التوصيات وخطة التحسين وتوقعات التقرير التالي.'];
     const fc=m.k!=='final'?nnForecast(m.k):null;
     h+=S2('متابعة توصيات الاجتماع السابق', followTbl(prevRecs(), M));
-    h+=S2('بنود الاجتماع', `<ol class="mt-ol">${agenda.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`);
+    const agenda0=agenda; if(E.agenda!=null) agenda=lines(E.agenda); h+=S2('بنود الاجتماع', `<ol class="mt-ol">${agenda.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`); var AG0=agenda0;
     h+=S2(`التقرير الكمي (1): المؤشرات العامة — ${lbl}`, `<p>${esc(nnExecSummary(M,P,PY))}</p>`+T('<th class="l">البيان</th><th>التحصيل</th><th>النجاح</th><th>التصنيف</th>', [[lbl,M],[P&&NN_RLABEL[P.rk],P],[PY&&`${NN_RLABEL[m.k]} ${py}`,PY]].filter(x=>x[1]&&x[1].sum).map(([l,x],i)=>`<tr${i===0?' class="cur"':''}><td class="l"><b>${esc(l)}</b></td><td>${f(x.sum.ach)}</td><td>${f(x.sum.pass)}</td><td>${esc(x.sum.cls||'—')}</td></tr>`).join('')+(fc&&fc.ach!=null?`<tr><td class="l">توقع اللجنة</td><td>${f(fc.ach)}</td><td>${f(fc.pass)}</td><td>—</td></tr>`:''),'','dense'));
     const subs=[...M.subjects].sort((a,b)=>b.ach-a.ach), sv=(x,l)=>x?(x.subjects.find(s=>nnSameL(s.l,l))||null):null;
     if(subs.length>1 && P) h+=`<figure class="chart"><figcaption>نسبة التحصيل لكل مادة: ${esc(lbl)} مقارنة بـ${esc(NN_RLABEL[P.rk])}</figcaption>${colChart(subs.map(s=>nnSL(s.l)), [{name:NN_RLABEL[P.rk],color:'#b8a98f',data:subs.map(s=>sv(P,s.l)?.ach??null)},{name:lbl,color:CC.navy,data:subs.map(s=>s.ach)}], {target:subs.map(s=>s.t.ach), H:240})}</figure>`;
@@ -6673,11 +6693,37 @@ function nnMeetingHtml(m){
     h+=S2('خطة تحسين الأداء', T('<th>م</th><th class="l">المجال / الفئة</th><th class="l">الإجراء</th><th class="l">المسؤول</th><th class="l">الإطار الزمني</th><th class="l">مؤشر النجاح</th>', plan.map((r,i)=>`<tr><td>${i+1}</td>${r.map(x=>`<td class="l">${esc(x)}</td>`).join('')}</tr>`).join(''),'','dense'));
     if(nk && nnMtBase(nk)) { const nf_=nnForecast(nk); if(nf_&&nf_.subs.length) h+=S2(`توقعات اللجنة لـ${NN_RLABEL[nk]}`, `<p class="note">طريقة التوقع: ${esc(nf_.method)}.</p>`+T('<th class="l">المادة</th><th>التحصيل المتوقع</th><th>النجاح المتوقع</th><th>درجة المخاطرة</th>', nf_.subs.map(s=>`<tr><td class="l">${esc(s.l)}</td><td>${f(s.ach)}</td><td>${f(s.pass)}</td><td class="${s.risk==='مرتفع'?'c-fail':s.risk==='متوسط'?'c-weak':'c-exc'}"><b>${s.risk}</b></td></tr>`).join(''),'','dense')); }
   }
+  const recs0=recs.map(r=>r.t); if(E.recs!=null) recs=lines(E.recs).map(t=>({t}));
+  if(String(E.extra||'').trim()) h+=S2('ما يستجد من أعمال وقرارات اللجنة', `<ol class="mt-ol">${lines(E.extra).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`);
   h+=S2('التوصيات', `<ol class="mt-ol">${recs.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ol>`);
-  const mem=nnMtMembers();
-  h+=S2('الحضور', T('<th>م</th><th class="l">الاسم</th><th class="l">المسمى الوظيفي</th><th>التوقيع</th>', mem.map((x,i)=>`<tr><td>${i+1}</td><td class="l">${esc(x.n)}</td><td class="l">${esc(x.r)}</td><td style="min-width:150px">${sigImgH(sigFor(x.r,x.n))}</td></tr>`).join(''),'','dense'));
+  const mem=nnMtMembers(), ab=new Set(E.absent||[]);
+  h+=S2('الحضور', T('<th>م</th><th class="l">الاسم</th><th class="l">المسمى الوظيفي</th><th>التوقيع</th>', mem.map((x,i)=>`<tr><td>${i+1}</td><td class="l">${esc(x.n)}</td><td class="l">${esc(x.r)}</td><td style="min-width:150px">${ab.has(i)?'<span class="c-mut">معتذر</span>':sigImgH(sigFor(x.r,x.n))}</td></tr>`).join(''),'','dense'));
+  NN_MT_LAST={id:m.id, agenda0:AG0||[], recs0, follow:FOLLOW, mem};
   return `${head}${h}<div class="keep">${sig([['مقرر اللجنة',NN_RAPPORTEUR],['النائب الأكاديمي',SETTINGS.deputy],['مدير المدرسة',SETTINGS.principal]])}</div>`;
 }
+function nnMtPanel(m){
+  const L=NN_MT_LAST||{}, E=nnMtGet(m.id), H_=E.head||{};
+  const inp=(k,ph,type='text')=>`<input type="${type}" data-mtf="head.${k}" value="${esc(H_[k]||'')}" placeholder="${esc(ph)}">`;
+  const sel=(k,opts,def)=>`<select data-mtf="head.${k}">${opts.map(o=>`<option ${(H_[k]||def)===o?'selected':''}>${o}</option>`).join('')}</select>`;
+  const fol=(L.follow||[]).map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.t)}</td><td><select data-mtfi="${i}" data-mtk="st">${Object.entries(NN_FST).map(([k,v])=>`<option value="${k}" ${r.fst===k?'selected':''}>${v}</option>`).join('')}</select></td><td class="l"><input type="text" data-mtfi="${i}" data-mtk="note" value="${esc(r.fnote||'')}" style="width:100%"></td></tr>`).join('');
+  const ta=(k,def,rows=5,ph='')=>`<textarea data-mtf="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(E[k]!=null?E[k]:def.join('\n'))}</textarea>`;
+  return `<details class="panel form noprint mt-edit" open><summary><b>تعديل بيانات المحضر قبل التصدير</b> <small class="c-mut">— تُحفظ التعديلات تلقائياً وتظهر في ملف Word وPDF</small></summary>
+    <div class="mt-grid"><label>التاريخ ${inp('date','','date')}</label><label>اليوم ${inp('day',nnMtDay(H_.date)||'يُحسب من التاريخ')}</label><label>الساعة ${inp('time','مثال: 9:00 صباحاً')}</label><label>مكان الاجتماع ${inp('place','قاعة الاجتماعات')}</label>
+      <label>الاجتماع بقيادة ${inp('lead','مدير المدرسة')}</label><label>نوع الاجتماع ${sel('type',['عام','فردي'],'عام')}</label><label>حالة الاجتماع ${sel('status',['دوري','طارئ'],'دوري')}</label></div>
+    ${fol?`<h4>متابعة توصيات الاجتماع السابق <small class="c-mut">(الافتراضي: نُفّذت)</small></h4>${T('<th>م</th><th class="l">التوصية</th><th>الحالة</th><th class="l">الملاحظات</th>', fol,'','dense')}`:''}
+    <div class="mt-grid2"><label>بنود الاجتماع <small class="c-mut">(بند في كل سطر)</small>${ta('agenda',L.agenda0||[],7)}</label><label>التوصيات <small class="c-mut">(توصية في كل سطر)</small>${ta('recs',L.recs0||[],7)}</label></div>
+    <label class="mt-full">ما يستجد من أعمال وقرارات اللجنة <small class="c-mut">(اختياري، بند في كل سطر)</small>${ta('extra',[],3,'اكتب هنا ما تقرره اللجنة أثناء الاجتماع')}</label>
+    <div class="mt-ab"><b>المعتذرون عن الحضور:</b> ${(L.mem||[]).map((x,i)=>`<label><input type="checkbox" data-mtab="${i}" ${(E.absent||[]).includes(i)?'checked':''}> ${esc(x.n)}</label>`).join('')}</div>
+    <div class="range-form"><button class="btn sm danger" data-act="nnmtreset" data-v="${m.id}">استعادة المحتوى الافتراضي</button></div></details>`;
+}
+document.addEventListener('change', e=>{
+  const id=st.nnMt; if(st.page!=='nncommittee'||!id) return;
+  const t=e.target; let hit=false;
+  if(t.matches('[data-mtf]')){ const k=t.dataset.mtf; nnMtSet(id,o=>{ if(k.startsWith('head.')){ (o.head=o.head||{})[k.slice(5)]=t.value; if(k==='head.date' && t.value) o.head.day=nnMtDay(t.value); } else o[k]=t.value; }); hit=true; }
+  else if(t.matches('[data-mtfi]')){ const i=+t.dataset.mtfi, k=t.dataset.mtk; nnMtSet(id,o=>{ o.follow=o.follow||{}; (o.follow[i]=o.follow[i]||{})[k]=t.value; }); hit=true; }
+  else if(t.matches('[data-mtab]')){ const i=+t.dataset.mtab; nnMtSet(id,o=>{ const a=new Set(o.absent||[]); t.checked?a.add(i):a.delete(i); o.absent=[...a]; }); hit=true; }
+  if(hit){ save(); clearTimeout(window.__mtT); window.__mtT=setTimeout(()=>{ const y=window.scrollY; renderView(); window.scrollTo(0,y); },60); }
+});
 function nnMtPreRecs(fc){
   const r=fc.subs.filter(s=>s.risk!=='منخفض').map(s=>({t:`رفع الاستعداد في ${s.l} لتحقيق تحصيل ${s.t.ach}% ونجاح ${s.t.pass}% (المتوقع ${r1(s.ach)}%).`, l:s.l, tach:s.t.ach, tpass:s.t.pass}));
   r.push({t:'تنفيذ حصص الدعم والخطط الفردية للطلاب المتعثرين ومتابعة حضورهم.'});
@@ -6691,9 +6737,10 @@ function pNNCommittee(){
   if(!list.some(x=>x.id===st.nnMt)) st.nnMt=list[list.length-1].id;
   const m=list.find(x=>x.id===st.nnMt);
   const tools=`<div class="r-tools noprint"><label class="f">الاجتماع <select data-set="nnMt">${list.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${x.no}. ${esc(nnMtTitle(x))}</option>`).join('')}</select></label><span class="sp"></span><button class="btn sm pri" data-act="nnmtword">${ico('report')}تنزيل Word</button><button class="btn sm" data-act="nnmtpdf">${ico('download')}تنزيل PDF</button></div>`;
-  return `<div class="sheet">${RH(`محضر اجتماع لجنة التحصيل — رقم (${m.no})`, esc(nnMtTitle(m)), [['العام الأكاديمي',currentYear],['المرجع','الشبكة الوطنية'],['تاريخ الإصدار',TODAY]])}${tools}${(()=>{ const miss=nnMtMembers().filter(x=>!sigFor(x.r,x.n)); return `<p class="note noprint" style="${miss.length?'color:#9e2a2b':''}">${miss.length?`أعضاء بلا توقيع في سجل التواقيع: ${miss.map(x=>esc(x.n)).join('، ')} — أضف تواقيعهم من «الإعدادات والأهداف ← تواقيع المعلمين والمنسقين».`:'جميع أعضاء اللجنة لهم توقيع في سجل التواقيع.'}</p>`; })()}<p class="note noprint">خانات اليوم والتاريخ والساعة متروكة فارغة لتعبئتها في ملف Word حسب موعد الاجتماع. التوصيات السابقة تُتابَع تلقائياً بنتائج التقرير عند توفرها.</p>${nnMeetingHtml(m)}</div>`;
+  return `<div class="sheet">${RH(`محضر اجتماع لجنة التحصيل — رقم (${m.no})`, esc(nnMtTitle(m)), [['العام الأكاديمي',currentYear],['المرجع','الشبكة الوطنية'],['تاريخ الإصدار',TODAY]])}${tools}${(()=>{ const miss=nnMtMembers().filter(x=>!sigFor(x.r,x.n)); return `<p class="note noprint" style="${miss.length?'color:#9e2a2b':''}">${miss.length?`أعضاء بلا توقيع في سجل التواقيع: ${miss.map(x=>esc(x.n)).join('، ')} — أضف تواقيعهم من «الإعدادات والأهداف ← تواقيع المعلمين والمنسقين».`:'جميع أعضاء اللجنة لهم توقيع في سجل التواقيع.'}</p>`; })()}${(()=>{ const body=nnMeetingHtml(m); return nnMtPanel(m)+body; })()}</div>`;
 }
 Object.assign(ACT,{
+  nnmtreset(v,el){ if(el && el.dataset.confirm!=='1'){ el.dataset.confirm='1'; el.textContent='تأكيد استعادة المحتوى الافتراضي؟'; setTimeout(()=>{ if(el.isConnected){ el.dataset.confirm=''; el.textContent='استعادة المحتوى الافتراضي'; } },4000); return; } const c=YEARS[currentYear].cards; if(c.nnmt) delete c.nnmt[v]; save(); renderView(); },
   async nnmtword(){ if(role()!=='admin') return; const m=nnMeetings().find(x=>x.id===st.nnMt); if(!m) return; busy('جارٍ إنشاء ملف Word…'); await frame();
     try{ const html=renderWith({page:'nncommittee'}, pNNCommittee), t=`محضر اجتماع لجنة التحصيل رقم ${m.no} - ${nnMtTitle(m)}`; download(safeName(t)+` - ${currentYear}.docx`, await htmlToDocx(html, t)); if(typeof audit==='function') audit('تنزيل محضر لجنة التحصيل', t); }
     catch(e){ console.error(e); alert('تعذّر إنشاء ملف Word: '+(e.message||e)); } finally{ busy(''); } },
