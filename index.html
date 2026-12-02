@@ -817,6 +817,99 @@ kbd{font:600 10.5px/1 var(--font);border:1px solid var(--line-2);border-bottom-w
 .nn-poster .pf b{display:block;font-size:27px;font-weight:800;color:#F3D68A}.nn-poster .pf span{font-size:16px;color:#EBDACB}
 .nn-poster .psg{display:flex;gap:36px}.nn-poster .psg div{display:flex;flex-direction:column;align-items:center}.nn-poster .psg small{font-size:14px;color:#EBDACB}.nn-poster .psg b{font-size:18px;color:#FAF3E6}
 .nn-poster .psrc{padding:8px 64px 10px;font-size:13px;color:#6E5F52;background:#F2EADC}
+/* ===== العرض التقديمي ===== */
+.sl-tools{max-width:1280px;margin:0 auto 6px}.sl-tip{max-width:1280px;margin:0 auto 10px}
+.sl-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding-bottom:30px}
+.sl-box{width:1280px;height:720px;transform-origin:top center}
+@media screen and (max-width:1500px){ .sl-box{transform:scale(.72);height:518px;margin-bottom:-0px} }
+@media screen and (max-width:1100px){ .sl-box{transform:scale(.5);height:360px} }
+.nnsl{width:1280px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;direction:rtl;text-align:right;background:#FAF6EF;color:#2B2118;padding:48px 64px 70px;display:flex;flex-direction:column;gap:22px;box-shadow:0 6px 26px rgba(0,0,0,.14);line-height:1.45}
+.nnsl *{box-sizing:border-box}
+.nnsl::before{content:"";position:absolute;top:0;right:0;left:0;height:8px;background:linear-gradient(90deg,#c9a13b,#7a1f2b)}
+.sl-h small{display:block;font-size:17px;font-weight:700;color:#8a6a12}.sl-h h2{margin:2px 0 0;font-size:36px;font-weight:800;color:#7a1f2b;line-height:1.3}
+.sl-foot{position:absolute;bottom:22px;right:64px;left:64px;display:flex;justify-content:space-between;font-size:13px;color:#8b7b6a;border-top:1px solid #e3d7c3;padding-top:8px}
+.nnsl.cover{background:#7a1f2b;color:#faf3e6;justify-content:space-between;padding:44px 72px}
+.nnsl.cover::before{background:#c9a13b}
+.sl-logo{align-self:center;width:640px;height:110px;object-fit:contain;background:#fffdf8;border-radius:14px;padding:10px 22px}
+.sl-ct small{font-size:20px;color:#f3d68a;font-weight:700}.sl-ct h1{margin:8px 0;font-size:60px;font-weight:800;line-height:1.25;color:#faf3e6}.sl-ct p{margin:0;font-size:22px;color:#ebdacb;max-width:980px}
+.sl-band{width:180px;height:8px;border-radius:4px;background:#c9a13b;margin-top:18px}
+.sl-cm{display:flex;gap:40px;font-size:17px;color:#ebdacb}
+.sl-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.sl-k{background:#fffdf8;border:1.5px solid #e3d7c3;border-top:7px solid #7a1f2b;border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:2px}
+.sl-k span{font-size:19px;font-weight:700}.sl-k b{font-size:54px;font-weight:800;color:#7a1f2b;line-height:1.15}.sl-k small{font-size:15px;color:#5a4a3e}
+.sl-k.ok{border-top-color:#1d7a4e}.sl-k.ok b{color:#1d7a4e}.sl-k.bad{border-top-color:#c2671b}.sl-k.bad b{color:#b3322d}.sl-k.gold{border-top-color:#c9a13b;background:#fff8e6}.sl-k.gold b{color:#8a6a12}
+.sl-ex{background:#fffdf8;border:1.5px solid #e3d7c3;border-right:8px solid #c9a13b;border-radius:14px;padding:18px 24px;font-size:20px;line-height:1.75;color:#3a2e25}
+.sl-hl{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;flex:1}
+.sl-hl>div{background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:20px;padding:22px 28px;display:flex;flex-direction:column;justify-content:center}
+.sl-hl b{font-size:64px;font-weight:800;color:#1d7a4e;line-height:1.1}.sl-hl span{font-size:24px;font-weight:700}.sl-hl small{font-size:17px;color:#5a4a3e}
+.sl-hl .warn b{color:#c2671b}
+.sl-bars{display:flex;flex-direction:column;gap:10px}
+.sl-br{display:grid;grid-template-columns:270px 1fr 90px 190px;gap:16px;align-items:center}.sl-br .l{font-size:19px;font-weight:600}
+.sl-br .tr{position:relative;height:24px;background:#ede4d4;border-radius:12px;overflow:visible;display:flex}.sl-br .tr i{display:block;height:100%;border-radius:12px}
+.sl-br .tr em{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed #2b2118}
+.sl-br b{font-size:22px;font-weight:800;color:#7a1f2b;text-align:left}.sl-br small{font-size:15px;color:#5a4a3e}
+.sl-leg{display:flex;gap:26px;font-size:15px;color:#5a4a3e}.sl-leg span{display:flex;align-items:center;gap:6px}.sl-leg i{width:14px;height:14px;border-radius:7px;display:inline-block}.sl-leg i.ln{width:0;height:16px;border-radius:0;border-left:2px dashed #2b2118}
+.sl-tb{width:100%;border-collapse:collapse;font-size:17px;background:#fffdf8;border-radius:12px;overflow:hidden}
+.sl-tb th{background:#7a1f2b;color:#fff;padding:8px 12px;font-weight:700;text-align:center}.sl-tb td{padding:6px 12px;border-bottom:1px solid #eadfcd;text-align:center}.sl-tb .l{text-align:right}
+.sl-tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:700}.sl-tag.ok{background:#dcefe3;color:#1d6b43}.sl-tag.bad{background:#f8dcd6;color:#9e2a2b}.sl-tag.mid{background:#f7ebc8;color:#7a5c0b}
+.nnsl .sl-up{color:#1d7a4e;font-weight:700}.nnsl .sl-dn{color:#b3322d;font-weight:700}
+.sl-gs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1}
+.sl-gs>div{background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.sl-gs span{font-size:26px;font-weight:800}.sl-gs b{font-size:66px;font-weight:800;color:#7a1f2b;line-height:1.15}.sl-gs small{font-size:16px;color:#5a4a3e}.sl-gs p{margin:6px 0 0;font-size:18px}
+.sl-gs .best{border:3px solid #c9a13b;background:#fff8e6}
+.sl-stack{display:flex;height:46px;border-radius:23px;overflow:hidden}.sl-stack i{display:block;height:100%}
+.sl-lv{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.sl-lv>div{background:#fffdf8;border:1.5px solid #e3d7c3;border-top:6px solid var(--c);border-radius:14px;padding:14px;text-align:center}
+.sl-lv span{display:block;font-size:18px;font-weight:700}.sl-lv b{display:block;font-size:36px;font-weight:800;color:var(--c)}.sl-lv small{font-size:14px;color:#5a4a3e}
+.sl-ul{margin:0;padding:0 26px 0 0;display:flex;flex-direction:column;gap:12px}.sl-ul li{font-size:21px;line-height:1.55}
+.sl-ul.sm li{font-size:19px}
+.sl-ul.big{gap:14px}.sl-ul.big li{font-size:20px;background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:12px;padding:10px 18px;list-style:none;position:relative}
+.sl-ul.big{padding:0}.sl-ul.big.ok li{border-right:7px solid #1d7a4e}.sl-ul.big.bad li{border-right:7px solid #c2671b}
+.sl-gp{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1}
+.sl-gp>div{background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.sl-gp .gh{background:#7a1f2b;color:#faf3e6;font-size:22px;font-weight:800;padding:12px 22px}
+.sl-gp .g-sci .gh{background:#1f4e85}.sl-gp .g-oth .gh{background:#8a6a12}
+.sl-gp>div>span{padding:14px 22px 0;font-size:15px;color:#5a4a3e}.sl-gp>div>b{padding:0 22px;font-size:30px;font-weight:800}.sl-gp>div>em{padding:0 22px;font-style:normal;font-size:48px;font-weight:800;color:#7a1f2b}
+.sl-gp ol{margin:10px 0 0;padding:10px 22px 16px;list-style:none;border-top:1px solid #eadfcd;display:flex;flex-direction:column;gap:6px}
+.sl-gp ol li{display:flex;justify-content:space-between;font-size:17px}.sl-gp ol li b{font-weight:800}
+.sl-gp.t ol{border-top:0}.sl-gp.t ol li span small{display:block;font-size:13px;color:#5a4a3e}.sl-gp.t ol li{font-size:18px;align-items:center}
+.sl-2{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1}
+.sl-2>div{background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:18px;padding:16px 22px}.sl-2 h3{margin:0 0 8px;font-size:22px}.sl-2 .ok h3{color:#1d7a4e}.sl-2 .bad h3{color:#b3322d}
+.sl-ol{margin:0;padding:0 24px 0 0;display:flex;flex-direction:column;gap:10px}.sl-ol li{font-size:20px}.sl-ol li b{float:left;font-weight:800}
+.sl-va{display:flex;flex-direction:column;gap:10px}
+.sl-va .r{display:grid;grid-template-columns:230px 1fr 90px;gap:14px;align-items:center}.sl-va .r span{font-size:19px;font-weight:600}
+.sl-va .ax{position:relative;height:24px;background:#f3ece0;border-radius:6px}.sl-va .ax::after{content:"";position:absolute;top:-4px;bottom:-4px;right:50%;border-right:2px solid #8b7b6a}
+.sl-va .ax i{position:absolute;top:3px;bottom:3px;border-radius:5px}.sl-va .ax i.p{left:50%;background:#1d7a4e}.sl-va .ax i.n{right:50%;background:#c2671b}
+.sl-va .r b{font-size:21px;text-align:left}.sl-note{margin:0;font-size:15px;color:#5a4a3e}
+.sl-ch{background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:16px;padding:10px 16px;height:330px}.sl-ch svg{width:100%;height:300px}
+.sl-tr{display:flex;gap:16px}.sl-tr>div{flex:1;background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:14px;padding:12px;text-align:center}.sl-tr span{display:block;font-size:17px;font-weight:700}.sl-tr b{display:block;font-size:32px;font-weight:800;color:#7a1f2b}.sl-tr small{font-size:14px;color:#5a4a3e}
+.sl-tr .py{border:2px dashed #c9a13b;background:#fff8e6}
+.sl-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sl-steps li{background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:16px;padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.sl-steps b{flex:none;width:46px;height:46px;border-radius:23px;background:#7a1f2b;color:#faf3e6;font-size:22px;display:flex;align-items:center;justify-content:center}.sl-steps span{font-size:18px;line-height:1.55}
+.nnsl.end{background:#7a1f2b;color:#faf3e6;justify-content:center;align-items:center;text-align:center}.nnsl.end .sl-ct h1{font-size:72px}
+.sl-sig{background:#fffdf8;color:#2b2118;border-radius:18px;padding:16px 26px;min-width:820px}.sl-sig .sig{margin:0}
+.sl-cmp{display:flex;flex-direction:column;gap:9px}
+.sl-cmp .r{display:grid;grid-template-columns:200px 1fr 90px;gap:16px;align-items:center}.sl-cmp .l{font-size:18px;font-weight:600}
+.sl-cmp .bb{display:flex;flex-direction:column;gap:3px}.sl-cmp .bb>div{position:relative;height:17px;display:flex;align-items:center}
+.sl-cmp .bb i{display:block;height:100%;border-radius:0 9px 9px 0}.sl-cmp .b0 i{background:#cdbfa8}.sl-cmp .b1 i{background:#7a1f2b}
+.sl-cmp .bb em{font-style:normal;font-size:13px;margin-right:8px;color:#5a4a3e;white-space:nowrap}.sl-cmp .b1 em{color:#7a1f2b;font-weight:700}
+.sl-cmp .r>b{font-size:21px;text-align:left}
+.sl-yy{display:grid;grid-template-columns:430px 1fr;gap:22px;flex:1;min-height:0}
+.nnsl .ltr{direction:ltr;unicode-bidi:isolate;display:inline}
+.sl-yc{height:430px;display:flex;gap:16px;align-items:stretch;background:#fffdf8;border:1.5px solid #e3d7c3;border-radius:16px;padding:16px 16px 10px}
+.sl-yc .c{flex:1;display:flex;flex-direction:column;gap:6px}.sl-yc .yb{flex:1;display:flex;flex-direction:row;gap:8px;align-items:flex-end;border-bottom:2px solid #8b7b6a;padding:0 6px}
+.sl-yc .yv{flex:1;position:relative;border-radius:6px 6px 0 0;min-width:20px}.sl-yc .ya{background:#7a1f2b}.sl-yc .yp{background:#1d7a4e}
+.sl-yc .c:not(.cur) .ya{background:#b78a92}.sl-yc .c:not(.cur) .yp{background:#8fbea2}.sl-yc .c.fin .ya{background:#c9a13b}
+.sl-yc .yv em{position:absolute;top:-22px;right:0;left:0;text-align:center;font-style:normal;font-size:13px;font-weight:700;color:#2b2118}
+.sl-yc .c span{font-size:14px;text-align:center;font-weight:700}.sl-yc .c.cur span{color:#7a1f2b}
+.sl-tb.sm{font-size:15px}.sl-tb.sm th,.sl-tb.sm td{padding:6px 8px}.sl-tb td.cur{background:#fbeff0;font-weight:800;color:#7a1f2b}
+.mt-h{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:13px}
+.mt-h th{background:#7a1f2b;color:#fff;padding:7px 8px;font-weight:700;border:1px solid #c9b8a0}
+.mt-h td{padding:7px 8px;border:1px solid #c9b8a0;text-align:center}.mt-h td.fill{min-width:90px;background:#fffdf3}
+.mt-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mt-2>div{border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.mt-ol{margin:4px 0;padding-inline-start:26px}.mt-ol li{margin:3px 0}
+@media screen and (max-width:760px){ .mt-2{grid-template-columns:1fr} }
 @media screen and (max-width:960px){ .nn-read,.nn-grp{grid-template-columns:1fr} .nn-cards{grid-template-columns:1fr 1fr} }
 
 .sig-img{display:block;height:54px;max-width:170px;object-fit:contain;margin:4px auto 0}
@@ -1394,7 +1487,7 @@ const ico = k => `<svg viewBox="0 0 24 24">${ICON[k]||''}</svg>`;
 const NAV = [
   {g:'الرئيسية', items:[['my','مهامي','check']]},
   {g:'البيانات', items:[['data','الأعوام والملفات','upload'],['quality','جودة البيانات','shield'],['audit','سجل العمليات','history'],['settings','الإعدادات والأهداف','gear']]},
-  {g:'تقارير عامة', items:[['exec','لوحة القياس','gauge'],['committee','تقرير لجنة التحصيل','report'],['final','نتائج الدور الأول من 100','sheet'],['compare','مقارنة الصفوف والشعب','layers'],['years','مقارنة الأعوام الدراسية','cal'],['nn','تحليل الشبكة الوطنية','net'],['nnhonor','تكريم المتميزين','trophy'],['nnposter','بوستر النتائج','trophy']]},
+  {g:'تقارير عامة', items:[['exec','لوحة القياس','gauge'],['committee','تقرير لجنة التحصيل','report'],['final','نتائج الدور الأول من 100','sheet'],['compare','مقارنة الصفوف والشعب','layers'],['years','مقارنة الأعوام الدراسية','cal'],['nn','تحليل الشبكة الوطنية','net'],['nnhonor','تكريم المتميزين','trophy'],['nnposter','بوستر النتائج','trophy'],['nnslides','العرض التقديمي للنتائج','report'],['nncommittee','محاضر لجنة التحصيل','report']]},
   {g:'المواد', items:[['subjects','تحليل المواد','book'],['tiers','تصنيف الطلاب','tiers'],['dist','توزيع الدرجات','dist'],['progress','تطور الأداء','trend']]},
   {g:'القسم', items:[['dept','تقارير القسم','report'],['deptcmp','مقارنة الأقسام','layers']]},
   {g:'الشعب والمعلمون', items:[['class','تقرير شعبة','cls'],['qd','التقرير الكمي والوصفي','report'],['plan','خطة تحسين الأداء','trend'],['growth','تحليل النمو','growth'],['teachers','تقارير المعلمين','user']]},
@@ -1411,7 +1504,7 @@ function RH(title, sub, meta){
       <div class="ttl"><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</div>
       <div class="meta">${m.map(([k,v])=>`<span>${esc(k)}</span><span><bdi>${esc(v)}</bdi></span>`).join('')}</div>
     </div>
-    ${['audit','quality','nn','nnhonor','nnposter'].includes(st.page)?'':`<div class="basis">أساس الحساب: ${(st.page==='final'||(st.page==='years'?(st.ycPk==='year'||st.ycPk==='auto'):st.pk==='year'))?'درجات الدور الأول من 100 كما وردت في الملف الرسمي':'التقييم الرئيسي'}. نسب التحصيل والنجاح للطلاب الحاضرين فقط، ويُستبعد منها الغائب والمعذور والمحروم.</div>`}
+    ${['audit','quality','nn','nnhonor','nnposter','nnslides','nncommittee'].includes(st.page)?'':`<div class="basis">أساس الحساب: ${(st.page==='final'||(st.page==='years'?(st.ycPk==='year'||st.ycPk==='auto'):st.pk==='year'))?'درجات الدور الأول من 100 كما وردت في الملف الرسمي':'التقييم الرئيسي'}. نسب التحصيل والنجاح للطلاب الحاضرين فقط، ويُستبعد منها الغائب والمعذور والمحروم.</div>`}
   </div>`;
 }
 let SEC_NO=0;
@@ -1570,7 +1663,7 @@ function renderNav(){
   let risk=0; if(d){ try{ risk=scope().filter(s=>riskOf(s,d,st.pk).score>=60).length; }catch(e){} }
   if(!me()){ $('#nav').innerHTML=''; return; }
   $('#nav').innerHTML = NAV.map(g=>({...g, items:g.items.filter(([id])=>canSee(id))})).filter(g=>g.items.length).map(g=>`<h4>${g.g}</h4>${g.items.map(([id,l,ic])=>{
-    const dis = !d && !['data','years','settings','audit','nn','nnhonor','nnposter'].includes(id) && isFull();
+    const dis = !d && !['data','years','settings','audit','nn','nnhonor','nnposter','nnslides','nncommittee'].includes(id) && isFull();
     const cnt = id==='risk' && risk ? `<span class="cnt">${risk}</span>` : '';
     return `<button data-act="nav" data-v="${id}" class="${st.page===id?'on':''}" ${dis?'disabled':''}>${ico(ic)}<span>${l}</span>${cnt}</button>`;
   }).join('')}`).join('');
@@ -1598,9 +1691,9 @@ function renderView(){
   if(!me()){ $('#view').innerHTML=''; return; }
   if(!canSee(st.page)) st.page='exec';
   const d=D();
-  if(!d && !isFull() && st.page!=='nn'){ $('#view').innerHTML=`<div class="sheet">${empty('لا توجد بيانات ضمن صلاحيتك', `<br>${esc(scopeMissing())}<br>اختر عاماً دراسياً آخر من الشريط العلوي، أو راجع مدير النظام.`)}</div>`; return; }
-  if(!d && !['data','years','settings','audit','nn','nnhonor','nnposter'].includes(st.page)) st.page = canSee('data') ? 'data' : 'settings';
-  const P={data:pData, settings:pSettings, committee:pCommittee, range:pRange, qd:pQD, plan:pPlan, export:pExport, exec:pExec, final:pFinal, compare:pCompare, years:pYears, subjects:pSubjects, tiers:pTiers, dist:pDist, progress:pProgress, class:pClass, teachers:pTeachers, honor:pHonor, risk:pRisk, student:pStudent, my:pMy, growth:pGrowth, quality:pQuality, audit:pAudit, dept:pDept, deptcmp:pDeptCmp, certs:pCerts, nn:pNN, nnhonor:pNNHonor, nnposter:pNNPoster};
+  if(!d && !isFull() && !['nn','nnslides'].includes(st.page)){ $('#view').innerHTML=`<div class="sheet">${empty('لا توجد بيانات ضمن صلاحيتك', `<br>${esc(scopeMissing())}<br>اختر عاماً دراسياً آخر من الشريط العلوي، أو راجع مدير النظام.`)}</div>`; return; }
+  if(!d && !['data','years','settings','audit','nn','nnhonor','nnposter','nnslides','nncommittee'].includes(st.page)) st.page = canSee('data') ? 'data' : 'settings';
+  const P={data:pData, settings:pSettings, committee:pCommittee, range:pRange, qd:pQD, plan:pPlan, export:pExport, exec:pExec, final:pFinal, compare:pCompare, years:pYears, subjects:pSubjects, tiers:pTiers, dist:pDist, progress:pProgress, class:pClass, teachers:pTeachers, honor:pHonor, risk:pRisk, student:pStudent, my:pMy, growth:pGrowth, quality:pQuality, audit:pAudit, dept:pDept, deptcmp:pDeptCmp, certs:pCerts, nn:pNN, nnhonor:pNNHonor, nnposter:pNNPoster, nnslides:pNNSlides, nncommittee:pNNCommittee};
   let html;
   try{ html=P[st.page](); }catch(e){ console.error(e); html=`<div class="sheet">${empty('تعذّر إنشاء التقرير', `<br><small>${esc(e.message)}</small>`)}</div>`; }
   $('#view').innerHTML=html;
@@ -2207,8 +2300,8 @@ const ROLES = {
   admin:     {label:'مدير النظام',      deny:[]},
   principal: {label:'مدير المدرسة',     deny:['data','audit']},
   vp:        {label:'النائب الأكاديمي',  deny:['data','audit']},
-  coord:     {label:'منسق مادة',        deny:['data','settings','quality','audit','nnhonor','nnposter']},
-  teacher:   {label:'معلم',             deny:['data','settings','quality','audit','dept','deptcmp','nnhonor','nnposter']},
+  coord:     {label:'منسق مادة',        deny:['data','settings','quality','audit','nnhonor','nnposter','nncommittee']},
+  teacher:   {label:'معلم',             deny:['data','settings','quality','audit','dept','deptcmp','nnhonor','nnposter','nncommittee']},
 };
 const FULL_ROLES = ['admin','principal','vp'];
 const EMERGENCY = {u:'admin', n:'مدير النظام (حساب الطوارئ)', r:'admin', s:'', emergency:true};
@@ -6023,7 +6116,7 @@ function pNN(){
   if(!M.subjects.length && !M.sections.length) return nnUploadPanel()+`<div class="sheet">${head0}${empty('لا توجد بيانات ضمن صلاحيتك في هذا التقرير', role()==='teacher'?'<br>يجب أن يطابق اسمك اسمك في تقرير المعلمين بالشبكة.':'')}</div>`;
   const tools=`<div class="r-tools noprint"><label class="f">التقرير ${nnRSel(ks,rk)}</label>
     <label class="f">الاحتساب <select data-set="nnV"><option value="ex" ${st.nnV==='ex'?'selected':''}>دون المنقطعين والغائبين</option><option value="all" ${st.nnV==='all'?'selected':''}>مع المنقطعين والغائبين</option></select></label>
-    <span class="sp"></span>${isFull()?`<button class="btn sm" data-act="nav" data-v="nnposter">${ico('trophy')}بوستر التقرير</button>`:''}<button class="btn sm pri" data-act="nnword">${ico('report')}تنزيل Word</button><button class="btn sm" data-act="nnpdf">${ico('download')}تنزيل PDF</button></div>`;
+    <span class="sp"></span>${isFull()?`<button class="btn sm" data-act="nav" data-v="nnposter">${ico('trophy')}بوستر التقرير</button>`:''}<button class="btn sm" data-act="nav" data-v="nnslides">${ico('report')}العرض التقديمي</button><button class="btn sm pri" data-act="nnword">${ico('report')}تنزيل Word</button><button class="btn sm" data-act="nnpdf">${ico('download')}تنزيل PDF</button></div>`;
   const S2=(t,b,h='')=>sec(t,b,h);
   let h='';
   const S=M.sum, C=nnCatAgg(M.cats), k=[];
@@ -6119,7 +6212,7 @@ function pNNAll(ksIn){
   const Ms=ks.map(k=>nnModel(k)), MF=hasF?nnModel('final'):null, last=Ms[Ms.length-1], first=Ms[0];
   const sg=d=>(d>0?'+':'')+r1(d), f=x=>pc(x), d2=(a,b)=>a!=null&&b!=null?a-b:null, dc=d=>d==null?'':d>=0?'c-exc':'c-fail';
   const S2=(t,b,h='')=>sec(t,b,h);
-  const tools=`<div class="r-tools noprint"><label class="f">التقرير ${nnRSel(ksIn,'all')}</label><span class="sp"></span>${isFull()?`<button class="btn sm" data-act="nav" data-v="nnposter">${ico('trophy')}بوستر التقرير</button>`:''}<button class="btn sm pri" data-act="nnword">${ico('report')}تنزيل Word</button><button class="btn sm" data-act="nnpdf">${ico('download')}تنزيل PDF</button></div>`;
+  const tools=`<div class="r-tools noprint"><label class="f">التقرير ${nnRSel(ksIn,'all')}</label><span class="sp"></span>${isFull()?`<button class="btn sm" data-act="nav" data-v="nnposter">${ico('trophy')}بوستر التقرير</button>`:''}<button class="btn sm" data-act="nav" data-v="nnslides">${ico('report')}العرض التقديمي</button><button class="btn sm pri" data-act="nnword">${ico('report')}تنزيل Word</button><button class="btn sm" data-act="nnpdf">${ico('download')}تنزيل PDF</button></div>`;
   let h='';
   const ref=MF||last, k=[];
   if(ref.sum){ k.push(kpi(MF?'التحصيل النهائي':'تحصيل آخر تقرير',f(ref.sum.ach),`المستهدف ${ref.TS.ach}%`,ref.sum.ach>=ref.TS.ach?'exc':'weak')); k.push(kpi(MF?'النجاح النهائي':'نجاح آخر تقرير',f(ref.sum.pass),`المستهدف ${ref.TS.pass}%`,ref.sum.pass>=ref.TS.pass?'exc':'weak')); }
@@ -6296,6 +6389,311 @@ Object.assign(ACT,{
   nnhpdf(){ if(!isFull()) return; return savePdf(`تقرير تكريم المتميزين - ${safeName(NN_RLABEL[st.nnR]||'')} - ${currentYear}.pdf`, nnSheet('nnhonor',pNNHonor)); },
 });
 document.addEventListener('change', e=>{ const u=e.target.closest('[data-nnup]'); if(u){ const fs=[...u.files]; u.value=''; nnUpload(fs); } });
+// ---------- عرض تقديمي تلقائي لكل تقرير من تقارير الشبكة الوطنية ----------
+function nnSlides(rk){
+  const M=nnModel(rk); if(!M.sum) return [];
+  const pk=nnPrevKey(rk), P=pk&&rk!=='final'?nnModel(pk):null, py=nnPrevYear(rk), PY=py?nnModel(rk,py):null;
+  const F=nnReading(M,P,PY), f=x=>x==null?'—':r1(x)+'%', sg=d=>d==null?'—':(d>0?'+':'')+r1(d);
+  const C=nnCatAgg(M.cats), cp=c=>C.n?C.o[c]/C.n*100:0;
+  const subs=[...M.subjects].filter(s=>s.ach!=null).sort((a,b)=>b.ach-a.ach);
+  const gb=M.grades.map(g=>({g, ach:avg(M.subjects.map(s=>(s.byG.find(x=>x.g===g)||{}).ach).filter(v=>v!=null)), pass:avg(M.subjects.map(s=>(s.byG.find(x=>x.g===g)||{}).pass).filter(v=>v!=null))})).filter(x=>x.ach!=null);
+  const nres=M.students.filter(s=>s[3]!=null).length, full=M.students.filter(s=>s[3]!=null&&s[3]>=99.99).length;
+  const okN=subs.filter(s=>s.ach>=s.t.ach&&s.pass>=s.t.pass).length;
+  const label=rk==='final'?'النتائج النهائية للعام':NN_RLABEL[rk];
+  const COL={'ممتاز':'#2e7d4f','جيد جداً':'#7fb069','جيد':'#2a5d8f','مقبول':'#c9a13b','ضعيف':'#c2671b','ضعيف جداً':'#9e2a2b'};
+  const tAgg=(()=>{ const by={}; M.teachers.forEach(t=>{ const k=norm(t.name)+'|'+t.l; const o=by[k]=by[k]||{name:t.name,l:t.l,grp:nnGroupOf(t.l),secs:[]}; o.secs.push(...t.secs); });
+    return Object.values(by).map(o=>({...o, ach:avg(o.secs.map(x=>x.ach).filter(v=>v!=null)), pass:avg(o.secs.map(x=>x.pass).filter(v=>v!=null))})).filter(o=>o.ach!=null).sort((a,b)=>b.ach-a.ach); })();
+  const foot=n=>`<div class="sl-foot"><span>${esc(SETTINGS.school||'مدرسة حمزة بن عبد المطلب الإعدادية للبنين')} · الشبكة الوطنية — ${esc(label)} ${esc(M.y)}</span><span>${n}</span></div>`;
+  const head=(eb,t)=>`<div class="sl-h"><small>${esc(eb)}</small><h2>${esc(t)}</h2></div>`;
+  const ul=(a,cls)=>`<ul class="sl-ul ${cls||''}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  const S=[];
+  // 1. الغلاف
+  S.push({cls:'cover', html:`<img class="sl-logo" src="${LOGO}" alt=""><div class="sl-ct"><small>العام الدراسي ${esc(M.y)} · ${esc(nnScopeName())}</small><h1>نتائج الشبكة الوطنية<br>${esc(label)}</h1><p>قراءة تحليلية للنتائج: المؤشرات، المواد، الصفوف، مستويات الطلاب، نقاط القوة والتحديات، والإجراءات المقترحة</p><div class="sl-band"></div></div><div class="sl-cm"><span>تاريخ الإصدار: ${esc(TODAY)}</span><span>دون احتساب الطلاب الغائبين والمنقطعين</span></div>`,
+    notes:`عرض نتائج ${label} للعام ${M.y} — ${nnScopeName()}.`});
+  // 2. المؤشرات
+  const kc=(l,v,s,t)=>`<div class="sl-k ${t||''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+  S.push({html:head('المؤشرات الرئيسية',`${okN===subs.length&&subs.length?'تحقيق مستهدفات النجاح والتحصيل في جميع المواد':`${okN} من ${subs.length} مواد حققت المستهدف`}`)
+    +`<div class="sl-ks">${kc('نسبة التحصيل',f(M.sum.ach),`المستهدف ${M.TS.ach}%${P&&P.sum?` · ${sg(M.sum.ach-P.sum.ach)} عن ${NN_RSHORT[P.rk]}`:''}`,M.sum.ach>=M.TS.ach?'ok':'bad')}${kc('نسبة النجاح',f(M.sum.pass),`المستهدف ${M.TS.pass}%${P&&P.sum?` · ${sg(M.sum.pass-P.sum.pass)} عن ${NN_RSHORT[P.rk]}`:''}`,M.sum.pass>=M.TS.pass?'ok':'bad')}${kc('التصنيف',esc(M.sum.cls||'—'),PY&&PY.sum?`العام ${esc(PY.y)}: ${f(PY.sum.ach)} تحصيلاً`:'حسب نسبة التحصيل','gold')}${kc('نتائج الطلاب',nres.toLocaleString('en'),`${new Set(M.students.map(s=>s[0]+'|'+s[1])).size.toLocaleString('en')} طالباً · ${subs.length} مواد`)}</div>`
+    +`<div class="sl-ex">${esc(nnExecSummary(M,P,PY))}</div>`+foot(2), notes:nnExecSummary(M,P,PY)});
+  // 3. أبرز الأرقام
+  const hl=[];
+  if(C.n) hl.push([f(cp('ممتاز')),'في مستوى «ممتاز»',`${C.o['ممتاز'].toLocaleString('en')} نتيجة`]);
+  if(nres) hl.push([f(full/nres*100),'بالدرجة الكاملة',`${full.toLocaleString('en')} نتيجة`]);
+  if(C.n) hl.push([f(cp('ضعيف')+cp('ضعيف جداً')),'في «ضعيف» و«ضعيف جداً»',`${(C.o['ضعيف']+C.o['ضعيف جداً']).toLocaleString('en')} نتيجة تحتاج دعماً`]);
+  const lowSec=M.sections.filter(s=>s.ach!=null&&s.ach<targetOf(s.l,M.y).ach).length; if(M.sections.length) hl.push([`${M.sections.length-lowSec} / ${M.sections.length}`,'نتيجة شعبة حققت مستهدف التحصيل',`${f((M.sections.length-lowSec)/M.sections.length*100)} من الشعب`]);
+  S.push({html:head('أبرز الأرقام','صورة سريعة لمستوى الأداء')+`<div class="sl-hl">${hl.map(([v,l,s],i)=>`<div class="${i===2?'warn':''}"><b>${v}</b><span>${l}</span><small>${s}</small></div>`).join('')}</div>`+foot(3), notes:hl.map(x=>x.join(' ')).join('. ')});
+  // 4. المواد
+  if(subs.length){ const mx=Math.min(10,subs.length);
+    S.push({html:head('النتائج حسب المادة',`أعلاها ${subs[0].l} ${f(subs[0].ach)}${subs.length>1?`، وأدناها ${subs[subs.length-1].l} ${f(subs[subs.length-1].ach)}`:''}`)
+      +`<div class="sl-bars">${subs.slice(0,mx).map((s,i)=>{ const ok=s.ach>=s.t.ach&&s.pass>=s.t.pass, d=P?(P.subjects.find(x=>x.l===s.l)||{}).ach:null; return `<div class="sl-br"><span class="l">${esc(s.l)}</span><div class="tr"><i style="width:${Math.max(0,Math.min(100,s.ach))}%;background:${!ok?'#c2671b':i<3?'#c9a13b':'#7a1f2b'}"></i><em style="right:${s.t.ach}%"></em></div><b>${f(s.ach)}</b><small>نجاح ${f(s.pass)}${d!=null?` · ${sg(s.ach-d)}`:''}</small></div>`; }).join('')}</div>`
+      +`<div class="sl-leg"><span><i style="background:#c9a13b"></i>الأعلى</span><span><i style="background:#7a1f2b"></i>محقق للمستهدف</span><span><i style="background:#c2671b"></i>دون المستهدف</span><span><i class="ln"></i>خط المستهدف</span></div>`+foot(4),
+      notes:subs.map(s=>`${s.l}: تحصيل ${f(s.ach)}، نجاح ${f(s.pass)}`).join('؛ ')}); }
+  // مقارنة بالتقرير السابق
+  const sv=(m,l)=>m?(m.subjects.find(x=>nnSameL(x.l,l))||null):null;
+  if(P&&P.sum&&subs.length){ const rows=subs.map(s=>({s, p:sv(P,s.l)})).filter(x=>x.p&&x.p.ach!=null); const up=rows.filter(x=>x.s.ach-x.p.ach>=0.5).length, dn=rows.filter(x=>x.s.ach-x.p.ach<=-0.5).length;
+    S.push({html:head(`مقارنة بـ${NN_RLABEL[P.rk]}`,`التحصيل ${M.sum.ach>=P.sum.ach?'ارتفع':'انخفض'} ${r1(Math.abs(M.sum.ach-P.sum.ach))} نقطة · ${up} مواد تحسّنت و${dn} تراجعت`)
+      +`<div class="sl-cmp">${rows.map(({s,p})=>{ const d=s.ach-p.ach; return `<div class="r"><span class="l">${esc(nnSL(s.l))}</span><div class="bb"><div class="b0"><i style="width:${p.ach}%"></i><em>${f(p.ach)}</em></div><div class="b1"><i style="width:${s.ach}%"></i><em>${f(s.ach)}</em></div></div><b class="${d>=0?'sl-up':'sl-dn'}"><span class="ltr">${sg(d)}</span></b></div>`; }).join('')}</div>
+      <div class="sl-leg"><span><i style="background:#cdbfa8"></i>${esc(NN_RLABEL[P.rk])}</span><span><i style="background:#7a1f2b"></i>${esc(label)}</span><span>الرقم الأخير: التغيّر بالنقاط</span></div>`+foot(0),
+      notes:rows.map(({s,p})=>`${s.l}: من ${f(p.ach)} إلى ${f(s.ach)}`).join('؛ ')}); }
+  // مقارنة بالأعوام السابقة (التقرير نفسه في كل عام، وللتقرير الأول: نهاية العام السابق أيضاً)
+  const yrs=Object.keys(YEARS).filter(y=>y<M.y&&nnRep(y)[rk]).sort().slice(-3);
+  if(yrs.length&&subs.length){ const YM=yrs.map(y=>nnModel(rk,y)); const lastY=yrs[yrs.length-1], fin=rk==='r1'&&nnRep(lastY).final?nnModel('final',lastY):null;
+    const cols=[...YM.map(m=>({t:`${NN_RSHORT[rk]} ${m.y}`, m})), ...(fin?[{t:`النهائي ${lastY}`, m:fin, fin:true}]:[]), {t:`${NN_RSHORT[rk]} ${M.y}`, m:M, cur:true}];
+    const mxA=100, colH=v=>v==null?0:Math.max(4,(v-50)/(mxA-50)*100);
+    const chart=`<div class="sl-yc">${cols.map(c=>`<div class="c${c.cur?' cur':''}${c.fin?' fin':''}"><div class="yb"><div class="yv ya" style="height:${colH(c.m.sum&&c.m.sum.ach)}%"><em>${f(c.m.sum&&c.m.sum.ach)}</em></div><div class="yv yp" style="height:${colH(c.m.sum&&c.m.sum.pass)}%"><em>${f(c.m.sum&&c.m.sum.pass)}</em></div></div><span>${esc(c.t)}</span></div>`).join('')}</div>`;
+    const tb=`<table class="sl-tb sm"><tr><th class="l">المادة</th>${cols.map(c=>`<th>${esc(c.t)}</th>`).join('')}<th>التغيّر عن ${esc(lastY)}</th></tr>${subs.map(s=>{ const vs=cols.map(c=>{ const x=sv(c.m,s.l); return x?x.ach:null; }), pv=sv(YM[YM.length-1],s.l), d=pv&&pv.ach!=null?s.ach-pv.ach:null; return `<tr><td class="l">${esc(nnSL(s.l))}</td>${vs.map((v,i)=>`<td${cols[i].cur?' class="cur"':''}>${f(v)}</td>`).join('')}<td class="${d==null?'':d>=0?'sl-up':'sl-dn'}"><span class="ltr">${sg(d)}</span></td></tr>`; }).join('')}</table>`;
+    const dY=YM[YM.length-1].sum?M.sum.ach-YM[YM.length-1].sum.ach:null;
+    S.push({html:head(rk==='r1'?'بداية العام مقارنة بالأعوام السابقة':'مقارنة بالأعوام السابقة',`${NN_RLABEL[rk]}: ${dY==null?'':`${dY>=0?'ارتفاع':'انخفاض'} ${r1(Math.abs(dY))} نقطة عن العام ${lastY}`}`)
+      +`<div class="sl-yy">${chart}${tb}</div><div class="sl-leg"><span><i style="background:#7a1f2b"></i>نسبة التحصيل</span><span><i style="background:#1d7a4e"></i>نسبة النجاح</span><span>المحور يبدأ من 50%</span></div>`+foot(0),
+      notes:cols.map(c=>`${c.t}: تحصيل ${f(c.m.sum&&c.m.sum.ach)}، نجاح ${f(c.m.sum&&c.m.sum.pass)}`).join('؛ ')});
+    if(rk==='r1'){ const yi=S.length-1, it=S.pop(); S.splice(3,0,it); } }
+  // 5. قراءة المواد
+  if(subs.length>1){ const rows=subs.map(s=>{ const ok=s.ach>=s.t.ach&&s.pass>=s.t.pass, pr=P?(P.subjects.find(x=>x.l===s.l)||{}).ach:null, d=pr!=null?s.ach-pr:null, low=[...s.byG].filter(x=>x.ach!=null).sort((a,b)=>a.ach-b.ach)[0];
+      const v=!ok?['تحدٍّ','bad',`دون المستهدف${low?`، أضعفها الصف ${GRADE_AR[low.g]||low.g} (${f(low.ach)})`:''}`]:s.ach>=95?['قوة بارزة','ok','أداء مرتفع ومستقر']:d!=null&&d<=-2?['متابعة','mid',`تراجع ${r1(Math.abs(d))} نقطة عن ${NN_RSHORT[P.rk]}`]:['قوة','ok',low&&s.byG.length>1?`أدنى صف: ${GRADE_AR[low.g]||low.g} (${f(low.ach)})`:'محقق للمستهدف'];
+      return `<tr><td class="l"><b>${esc(s.l)}</b></td><td>${f(s.ach)}</td><td>${f(s.pass)}</td><td>${d==null?'—':`<span class="${d>=0?'sl-up':'sl-dn'}">${sg(d)}</span>`}</td><td><span class="sl-tag ${v[1]}">${v[0]}</span></td><td class="l">${esc(v[2])}</td></tr>`; }).join('');
+    S.push({html:head('قراءة نتائج المواد','الحكم على كل مادة وموضع الضعف فيها')+`<table class="sl-tb"><tr><th class="l">المادة</th><th>التحصيل</th><th>النجاح</th><th>${P?'التغيّر':'—'}</th><th>الحكم</th><th class="l">القراءة</th></tr>${rows}</table>`+foot(5), notes:'قراءة لكل مادة: الحكم وموضع الضعف.'}); }
+  // 6. الصفوف
+  if(gb.length){ const top=[...gb].sort((a,b)=>b.ach-a.ach)[0];
+    S.push({html:head('النتائج حسب الصف',gb.length>1?`الصف ${GRADE_AR[top.g]||top.g} في الصدارة بتحصيل ${f(top.ach)}`:`الصف ${GRADE_AR[top.g]||top.g}`)
+      +`<div class="sl-gs">${gb.map(x=>{ const cs=M.cats.filter(c=>c.g===x.g), a=nnCatAgg(cs), low=subs.map(s=>({l:s.l,v:(s.byG.find(y=>y.g===x.g)||{}).ach})).filter(y=>y.v!=null).sort((p,q)=>p.v-q.v)[0], hi=subs.map(s=>({l:s.l,v:(s.byG.find(y=>y.g===x.g)||{}).ach})).filter(y=>y.v!=null).sort((p,q)=>q.v-p.v)[0];
+        return `<div class="${x.g===top.g&&gb.length>1?'best':''}"><span>الصف ${GRADE_AR[x.g]||x.g}</span><b>${f(x.ach)}</b><small>نسبة التحصيل · النجاح ${f(x.pass)}</small>${a.n?`<p>«ممتاز»: ${f(a.o['ممتاز']/a.n*100)}</p>`:''}${hi?`<p class="sl-up">الأعلى: ${esc(nnSL(hi.l))} ${f(hi.v)}</p>`:''}${low?`<p class="sl-dn">الأدنى: ${esc(nnSL(low.l))} ${f(low.v)}</p>`:''}</div>`; }).join('')}</div>`+foot(6),
+      notes:gb.map(x=>`الصف ${GRADE_AR[x.g]||x.g}: ${f(x.ach)} تحصيلاً و${f(x.pass)} نجاحاً`).join('؛ ')}); }
+  // 7. المستويات
+  if(C.n){ const bySub={}; M.cats.forEach(c=>(bySub[c.l]=bySub[c.l]||[]).push(c));
+    const A=Object.entries(bySub).map(([l,r])=>[l,nnCatAgg(r)]).filter(([,a])=>a.n), pp=(a,c)=>a.o[c]/a.n*100, wk=a=>pp(a,'ضعيف')+pp(a,'ضعيف جداً');
+    const hiE=[...A].sort((a,b)=>pp(b[1],'ممتاز')-pp(a[1],'ممتاز')), hiW=[...A].sort((a,b)=>wk(b[1])-wk(a[1]));
+    const rd=[`${f(cp('ممتاز')+cp('جيد جداً'))} من النتائج في مستويي «ممتاز» و«جيد جداً».`];
+    if(A.length>1){ rd.push(`أعلى نسبة «ممتاز»: ${hiE[0][0]} (${f(pp(hiE[0][1],'ممتاز'))})، وأدناها: ${hiE[hiE.length-1][0]} (${f(pp(hiE[hiE.length-1][1],'ممتاز'))}).`); if(wk(hiW[0][1])>0) rd.push(`أعلى نسبة ضعف: ${hiW[0][0]} (${f(wk(hiW[0][1]))}، ${hiW[0][1].o['ضعيف']+hiW[0][1].o['ضعيف جداً']} نتيجة).`); }
+    S.push({html:head('مستويات تحصيل الطلاب',`${f(cp('ممتاز'))} من النتائج في مستوى «ممتاز»`)+`<div class="sl-stack">${NN_CATS.map(c=>`<i style="width:${cp(c)}%;background:${COL[c]}"></i>`).join('')}</div>`
+      +`<div class="sl-lv">${NN_CATS.map(c=>`<div style="--c:${COL[c]}"><span>${c}</span><b>${f(cp(c))}</b><small>${C.o[c].toLocaleString('en')} نتيجة</small></div>`).join('')}</div>`+ul(rd,'sm')+foot(7), notes:rd.join(' ')}); }
+  // 8. الأقسام المتميزة
+  const grps=NN_GROUPS.map(([k,l])=>({k,l,a:subs.filter(s=>s.grp===k)})).filter(g=>g.a.length);
+  if(grps.length>1) S.push({html:head('الأقسام المتميزة','القسم الأعلى تحصيلاً في كل مجموعة مواد')+`<div class="sl-gp">${grps.map(g=>`<div class="g-${g.k}"><div class="gh">${esc(g.l)}</div><span>القسم الأعلى</span><b>${esc(g.a[0].l)}</b><em>${f(g.a[0].ach)}</em><ol>${g.a.map(s=>`<li><span>${esc(nnSL(s.l))}</span><b>${f(s.ach)}</b></li>`).join('')}</ol></div>`).join('')}</div>`+foot(8),
+    notes:grps.map(g=>`${g.l}: ${g.a[0].l} ${f(g.a[0].ach)}`).join('؛ ')});
+  // 9. الشعب
+  const secs=[...M.sections].filter(s=>s.ach!=null).sort((a,b)=>b.ach-a.ach);
+  if(secs.length>=6){ const n=Math.min(8,Math.floor(secs.length/2)), li=a=>a.map(s=>`<li><span>${esc(s.cls)} — ${esc(nnSL(s.l))}</span><b>${f(s.ach)}</b></li>`).join('');
+    S.push({html:head('الشعب الأعلى والأدنى تحصيلاً',`${M.sections.length-lowSec} من ${M.sections.length} نتيجة شعبة حققت مستهدف التحصيل`)+`<div class="sl-2"><div class="ok"><h3>الأعلى ${n}</h3><ol class="sl-ol">${li(secs.slice(0,n))}</ol></div><div class="bad"><h3>الأدنى ${n}</h3><ol class="sl-ol">${li(secs.slice(-n).reverse())}</ol></div></div>`+foot(9),
+      notes:`الأدنى: ${secs.slice(-n).reverse().map(s=>s.cls+' '+s.l+' '+f(s.ach)).join('، ')}`}); }
+  // 10. المعلمون
+  if(role()!=='teacher' && tAgg.length>=3){ const g3=NN_GROUPS.map(([k,l])=>({l,a:tAgg.filter(t=>t.grp===k).slice(0,4)})).filter(g=>g.a.length);
+    S.push({html:head('المعلمون الأعلى تحصيلاً','متوسط تحصيل شعب المعلم في مادته')+`<div class="sl-gp t">${g3.map(g=>`<div><div class="gh">${esc(g.l)}</div><ol>${g.a.map(t=>`<li><span>${esc(nnSh(t.name))}<small>${esc(nnSL(t.l))}</small></span><b>${f(t.ach)}</b></li>`).join('')}</ol></div>`).join('')}</div>`+foot(10), notes:'المعلمون الأعلى تحصيلاً في كل مجموعة مواد.'}); }
+  // 11. القيمة المضافة
+  const V=nnVA(M.y), pref={r2:'1-2',r3:'1-3',r4:'3-4',final:'3-4'}[rk];
+  if(V&&V.school&&pref){ const rs=V.school.rows.filter(r=>nnSubjOk(r.l)&&r.v[pref]!=null&&Math.abs(r.v[pref])>=0.01).sort((a,b)=>b.v[pref]-a.v[pref]);
+    const ss=(V.section?V.section.rows:[]).filter(r=>nnOk(M.mine,r.l,r.cls)&&r.v[pref]!=null); const pos=ss.filter(r=>r.v[pref]>0).length;
+    if(rs.length){ const mxv=Math.max(...rs.map(r=>Math.abs(r.v[pref])),0.5);
+      S.push({html:head('القيمة المضافة',`${NN_PLABEL[pref]}${ss.length?` · ${pos} من ${ss.length} نتيجة شعبة موجبة`:''}`)+`<div class="sl-va">${rs.map(r=>{ const v=r.v[pref], w=Math.abs(v)/mxv*46; return `<div class="r"><span>${esc(nnSL(r.l))}</span><div class="ax"><i class="${v>=0?'p':'n'}" style="width:${w}%"></i></div><b class="${v>=0?'sl-up':'sl-dn'}"><span class="ltr">${v>0?'+':''}${v.toFixed(2)}</span></b></div>`; }).join('')}</div><p class="sl-note">القيمة الموجبة تعني تحسّن أداء الطلاب أنفسهم بين التقريرين كما تحسبه الشبكة الوطنية، والسالبة تعني تراجعه.</p>`+foot(11),
+        notes:rs.map(r=>`${r.l}: ${r.v[pref].toFixed(2)}`).join('؛ ')}); } }
+  // 12. التطور
+  const ks=Object.keys(nnRep(M.y)).filter(k=>k!=='final').sort(nnOrd); const upto=rk==='final'?ks:ks.slice(0,ks.indexOf(rk)+1);
+  if(upto.length>=2||PY){ const Ms=upto.map(k=>k===rk?M:nnModel(k));
+    S.push({html:head('تطور النتائج',upto.length>=2?`عبر ${upto.length} تقارير في العام ${M.y}`:`مقارنة بالعام ${PY.y}`)
+      +(upto.length>=2?`<div class="sl-ch">${lineChart([{name:'نسبة التحصيل',data:Ms.map(m=>m.sum&&m.sum.ach),color:'#7a1f2b'},{name:'نسبة النجاح',data:Ms.map(m=>m.sum&&m.sum.pass),color:'#1d7a4e'}], Ms.map(m=>NN_RSHORT[m.rk]))}</div>`:'')
+      +`<div class="sl-tr">${Ms.map(m=>`<div><span>${NN_RSHORT[m.rk]}</span><b>${f(m.sum&&m.sum.ach)}</b><small>نجاح ${f(m.sum&&m.sum.pass)}</small></div>`).join('')}${PY&&PY.sum?`<div class="py"><span>${NN_RSHORT[rk]} ${esc(PY.y)}</span><b>${f(PY.sum.ach)}</b><small>نجاح ${f(PY.sum.pass)} · ${sg(M.sum.ach-PY.sum.ach)}</small></div>`:''}</div>`+foot(12), notes:'تطور نسب التحصيل والنجاح.'}); }
+  // 13-15. القوة والتحديات والتوصيات
+  const cap=(a,n)=>a.slice(0,n);
+  S.push({cls:'pos', html:head('نقاط القوة','ما نحافظ عليه ونبني عليه')+ul(cap(F.pos,7),'big ok')+foot(13), notes:F.pos.join(' ')});
+  S.push({cls:'neg', html:head('التحديات','ما يحتاج إلى تدخل في المرحلة القادمة')+ul(cap(F.neg,7),'big bad')+foot(14), notes:F.neg.join(' ')});
+  S.push({html:head('الإجراءات المقترحة','خطة العمل حتى التقرير التالي')+`<ol class="sl-steps">${cap(F.rec,6).map((x,i)=>`<li><b>${i+1}</b><span>${esc(x)}</span></li>`).join('')}</ol>`+foot(15), notes:F.rec.join(' ')});
+  // 16. الاعتماد
+  S.push({cls:'end', html:`<div class="sl-ct"><h1>شكراً لكم</h1><p>معاً نحافظ على التميّز ونرتقي بكل طالب</p></div><div class="sl-sig">${nnSigs()}</div>`, notes:'اعتماد التقرير.'});
+  S.forEach((s,i)=>{ s.html=s.html.replace(/<div class="sl-foot"><span>([^<]*)<\/span><span>\d+<\/span><\/div>/, `<div class="sl-foot"><span>$1</span><span>${i+1} / ${S.length}</span></div>`); });
+  return S;
+}
+function pNNSlides(){
+  const ks=Object.keys(nnRep()).sort(nnOrd);
+  const head=RH('العرض التقديمي للنتائج','',[['العام الدراسي',currentYear],['النطاق',nnScopeName()]]);
+  if(!ks.length) return `<div class="sheet">${head}${empty('لم تُرفع تقارير الشبكة الوطنية لهذا العام بعد')}</div>`;
+  if(!ks.includes(st.nnR)) st.nnR=ks[ks.length-1];
+  const sl=nnSlides(st.nnR);
+  const tools=`<div class="r-tools noprint sl-tools"><label class="f">التقرير ${nnRSel(ks,st.nnR,false)}</label><span class="sp"></span><button class="btn sm" data-act="nav" data-v="nn">${ico('net')}تقرير التحليل</button><button class="btn sm pri" data-act="nnslidespptx">${ico('download')}تنزيل PowerPoint</button><button class="btn sm" data-act="nnslidespdf">${ico('download')}تنزيل PDF</button></div>`;
+  return `${tools}<p class="note noprint sl-tip">يُنشأ العرض تلقائياً من بيانات التقرير المرفوع (${sl.length} شريحة)، ويتحدّث عند رفع أي تقرير جديد. ملاحظات المتحدث تُضاف إلى ملف PowerPoint.</p><div class="sl-wrap">${sl.map((s,i)=>`<div class="sl-box"><section class="nnsl ${s.cls||''}" data-i="${i}">${s.html}</section></div>`).join('')||empty('لا توجد بيانات كافية لهذا التقرير')}</div>`;
+}
+async function nnLoadPptx(){
+  if(window.PptxGenJS) return window.PptxGenJS;
+  for(const u of ['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js']){
+    try{ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=u; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); if(window.PptxGenJS) return window.PptxGenJS; }catch(e){} }
+  throw new Error('تعذّر تحميل مكتبة PowerPoint. تأكد من الاتصال بالإنترنت.');
+}
+async function nnSlideImages(){
+  const els=[...document.querySelectorAll('.sl-wrap section.nnsl')]; if(!els.length||typeof html2canvas==='undefined') throw new Error('العرض غير جاهز');
+  await (document.fonts&&document.fonts.ready); const out=[];
+  for(let i=0;i<els.length;i++){ busy(`جارٍ تجهيز الشريحة ${i+1} من ${els.length}…`); await frame();
+    const box=els[i].parentElement, old=box.style.cssText; box.style.cssText='transform:none;width:1280px;height:720px';
+    try{ const cv=await html2canvas(els[i],{scale:1.5, backgroundColor:'#FAF6EF', logging:false, width:1280, height:720, windowWidth:1500}); out.push(cv.toDataURL('image/jpeg',0.92)); } finally{ box.style.cssText=old; } }
+  return out;
+}
+const nnSlidesName = () => `عرض نتائج ${st.nnR==='final'?'النتائج النهائية':NN_RLABEL[st.nnR]||''} - ${currentYear}`;
+Object.assign(ACT,{
+  async nnslidespptx(){ busy('جارٍ تحميل مكتبة PowerPoint…'); await frame();
+    try{ const PG=await nnLoadPptx(), imgs=await nnSlideImages(), notes=nnSlides(st.nnR).map(s=>s.notes||'');
+      busy('جارٍ إنشاء ملف PowerPoint…'); await frame();
+      const pr=new PG(); pr.layout='LAYOUT_WIDE'; pr.rtlMode=true; pr.title=nnSlidesName(); pr.company=SETTINGS.school||'';
+      imgs.forEach((d,i)=>{ const s=pr.addSlide(); s.addImage({data:d, x:0, y:0, w:13.333, h:7.5}); if(notes[i]) s.addNotes(notes[i]); });
+      const b=await pr.write({outputType:'blob'}); download(safeName(nnSlidesName())+'.pptx', b);
+      if(typeof audit==='function') audit('تنزيل العرض التقديمي', nnSlidesName());
+    }catch(e){ console.error(e); alert('تعذّر إنشاء ملف PowerPoint: '+(e.message||e)); } finally{ busy(''); } },
+  async nnslidespdf(){ busy('جارٍ إنشاء ملف PDF…'); await frame();
+    try{ const imgs=await nnSlideImages(), J=window.jspdf&&window.jspdf.jsPDF; if(!J) throw new Error('مكتبة PDF غير محمّلة');
+      const pdf=new J({orientation:'landscape', unit:'px', format:[1280,720], hotfixes:['px_scaling']});
+      imgs.forEach((d,i)=>{ if(i) pdf.addPage([1280,720],'landscape'); pdf.addImage(d,'JPEG',0,0,1280,720); });
+      download(safeName(nnSlidesName())+'.pdf', pdf.output('blob'));
+    }catch(e){ console.error(e); alert('تعذّر إنشاء ملف PDF: '+(e.message||e)); } finally{ busy(''); } },
+});
+
+// ---------- خانة اعتماد تلقائية لأي تقرير يخرج من النظام لا يحتوي خانة تواقيع ----------
+const AUTOSIG_SKIP = new Set(['my','data','years_upload','settings','audit','quality','export','nnposter','nnslides','qd','plan','certs']);
+function autoSigWrap(name, page){
+  const f=window[name]; if(typeof f!=='function'||f.__autosig) return;
+  const w=function(...a){ const html=f.apply(this,a); try{
+      if(typeof html!=='string' || AUTOSIG_SKIP.has(page) || !/class="sheet/.test(html) || /class="(sig|c-sigs)[ "]/.test(html) || /class="sig two"/.test(html)) return html;
+      const t=document.createElement('template'); t.innerHTML=html; const sh=[...t.content.querySelectorAll('.sheet')].filter(x=>!x.querySelector('.empty')); if(!sh.length) return html;
+      const last=sh[sh.length-1]; const d=document.createElement('div'); d.className='keep autosig'; d.innerHTML=nnSigs(); last.appendChild(d); return t.innerHTML;
+    }catch(e){ console.warn('autosig', e); return html; } };
+  w.__autosig=true; window[name]=w; try{ eval(name+'=w'); }catch(e){}
+}
+[['pExec','exec'],['pCommittee','committee'],['pFinal','final'],['pCompare','compare'],['pYears','years'],['pSubjects','subjects'],['pTiers','tiers'],['pDist','dist'],['pProgress','progress'],['pClass','class'],['pTeachers','teachers'],['pHonor','honor'],['pRisk','risk'],['pStudent','student'],['pGrowth','growth'],['pDept','dept'],['pDeptCmp','deptcmp'],['pRange','range'],['pNNHonor','nnhonor']].forEach(([n,p])=>autoSigWrap(n,p));
+// ---------- محاضر اجتماعات لجنة التحصيل: اجتماع قبل كل تقرير وبعده ----------
+const NN_MORDER=['r1','r2','r3','r4'];
+// الأساس الذي يُبنى عليه الاجتماع القبلي: التقرير السابق في العام نفسه، وللتقرير الأول: آخر نتائج العام السابق
+function nnMtBase(rk, y=currentYear){
+  const i=NN_MORDER.indexOf(rk);
+  if(i>0){ const pk=NN_MORDER[i-1]; return nnRep(y)[pk]?{rk:pk, y}:null; }
+  const py=Object.keys(YEARS).filter(x=>x<y).sort().reverse().find(x=>{ const R=nnRep(x); return R.final||R.r4; });
+  if(!py) return null; const R=nnRep(py); return {rk:R.final?'final':'r4', y:py};
+}
+function nnMeetings(y=currentYear){
+  const R=nnRep(y), out=[];
+  NN_MORDER.forEach(k=>{ if(nnMtBase(k,y)) out.push({k, kind:'pre'}); if(R[k]) out.push({k, kind:'post'}); });
+  if(R.final) out.push({k:'final', kind:'post'});
+  return out.map((m,i)=>({...m, no:i+1, id:m.kind+'_'+m.k}));
+}
+const nnMtTitle = m => m.kind==='pre' ? `اجتماع ما قبل ${NN_RLABEL[m.k]}` : `اجتماع ما بعد ${m.k==='final'?'النتائج النهائية للعام':NN_RLABEL[m.k]}`;
+// توقعات اللجنة: نتيجة الأساس + التغيّر الذي حدث بين التقريرين نفسيهما في العام السابق
+function nnForecast(rk, y=currentYear){
+  const b=nnMtBase(rk,y); if(!b) return null;
+  const B=nnModel(b.rk,b.y), py=Object.keys(YEARS).filter(x=>x<y&&nnRep(x)[rk]).sort().pop();
+  const PB = py ? (()=>{ const bb=nnMtBase(rk,py); return bb?nnModel(bb.rk,bb.y):null; })() : null, PR = py ? nnModel(rk,py) : null;
+  const sv=(m,l)=>m?(m.subjects.find(x=>nnSameL(x.l,l))||null):null;
+  const clamp=v=>Math.max(0,Math.min(100,v));
+  const subs=B.subjects.filter(s=>s.ach!=null).map(s=>{ const a=sv(PB,s.l), c=sv(PR,s.l);
+    const dA=a&&c&&a.ach!=null&&c.ach!=null?c.ach-a.ach:0, dP=a&&c&&a.pass!=null&&c.pass!=null?c.pass-a.pass:0;
+    let ea=clamp(s.ach+dA), ep=clamp(s.pass+dP);
+    if(!(a&&c) && c && c.ach!=null){ ea=clamp((s.ach+c.ach)/2); ep=clamp((s.pass+(c.pass??s.pass))/2); }
+    const risk = ea<s.t.ach||ep<s.t.pass ? 'مرتفع' : ea<s.t.ach+3||ep<s.t.pass+2 ? 'متوسط' : 'منخفض';
+    return {l:s.l, base:s.ach, basePass:s.pass, dA:a&&c?dA:null, ach:ea, pass:ep, t:s.t, risk}; }).sort((a,b)=>a.ach-b.ach);
+  const ach=B.sum?clamp(B.sum.ach+(PB&&PR&&PB.sum&&PR.sum?PR.sum.ach-PB.sum.ach:0)):null, pass=B.sum?clamp(B.sum.pass+(PB&&PR&&PB.sum&&PR.sum?PR.sum.pass-PB.sum.pass:0)):null;
+  return {base:b, B, py, subs, ach, pass, method:PB&&PR?`نتيجة ${b.rk==='final'?'النتائج النهائية':NN_RLABEL[b.rk]} ${b.y} مضافاً إليها التغيّر الذي حدث بين التقريرين نفسيهما في العام ${py}`:`نتيجة ${b.rk==='final'?'النتائج النهائية':NN_RLABEL[b.rk]} ${b.y} ${PR&&!PB?` ونتيجة ${NN_RLABEL[rk]} ${py} (متوسطهما)`:' (لا توجد بيانات عام سابق لتقدير التغيّر)'}`};
+}
+// توصيات منظّمة قابلة للمتابعة
+function nnMtRecs(M, F){
+  const subsNames=M.subjects.map(s=>s.l);
+  return F.rec.map(t=>{ const ls=subsNames.filter(l=>t.includes(l)); const s=ls.length===1?M.subjects.find(x=>x.l===ls[0]):null; return {t, l:s?s.l:null, tach:s?s.t.ach:null, tpass:s?s.t.pass:null}; });
+}
+// متابعة التوصيات: تُقيَّم آلياً إن أمكن قياسها بنتائج التقرير الحالي
+function nnMtFollow(prev, M){
+  return prev.map(r=>{ if(!r.l||!M) return {...r, st:null, note:'يُستكمل من اللجنة.'};
+    const s=M.subjects.find(x=>nnSameL(x.l,r.l)); if(!s) return {...r, st:null, note:'يُستكمل من اللجنة.'};
+    const ok=s.ach>=r.tach&&s.pass>=r.tpass; return {...r, st:ok, note:`${NN_RLABEL[M.rk]||'النتائج النهائية'}: تحصيل ${r1(s.ach)}% ونجاح ${r1(s.pass)}% — ${ok?'تحقق المستهدف':'لم يتحقق المستهدف بعد'}.`}; });
+}
+function nnMtMembers(){
+  const L=String(SETTINGS.committee||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{ const [n,r]=x.split(/\s*[—–-]\s*/); return {n, r:r||'عضو'}; });
+  if(L.length) return L;
+  const out=[{n:SETTINGS.principal, r:'مدير المدرسة'},{n:SETTINGS.deputy, r:'نائب المدير للشؤون الأكاديمية'}];
+  Object.entries(SETTINGS.coordinators||{}).forEach(([l,c])=>{ if(c&&c.name) out.push({n:c.name, r:'منسق '+l}); });
+  return out.filter(x=>x.n);
+}
+function nnMeetingHtml(m){
+  const y=currentYear, f=x=>x==null?'—':r1(x)+'%', sg=d=>d==null?'—':(d>0?'+':'')+r1(d);
+  const S2=(t,b)=>sec(t,b), tick=v=>v===true?'✓':'', ctick=v=>v===false?'✓':'';
+  const coordOf=l=>coordName(l)||'منسق المادة';
+  const head=`<table class="mt-h"><tr><th>اليوم</th><td class="fill"></td><th>التاريخ</th><td class="fill"></td><th>الساعة</th><td class="fill"></td><th>مكان الاجتماع</th><td>قاعة الاجتماعات</td></tr>
+    <tr><th>الاجتماع بقيادة</th><td>مدير المدرسة</td><th>الفئة المستهدفة</th><td>لجنة التحصيل الأكاديمي</td><th>نوع الاجتماع</th><td>عام</td><th>حالة الاجتماع</th><td>دوري</td></tr>
+    <tr><th>موضوع الاجتماع</th><td colspan="7"><b>${esc(nnMtTitle(m))}</b> — الشبكة الوطنية، العام الأكاديمي ${esc(y)}</td></tr></table>`;
+  const list=nnMeetings(), idx=list.findIndex(x=>x.id===m.id), prevM=idx>0?list[idx-1]:null;
+  let h='', recs=[], agenda=[];
+  const prevRecs=()=>{ if(!prevM) return []; if(prevM.kind==='post'){ const PM=nnModel(prevM.k); return nnMtRecs(PM, nnReading(PM, nnPrevKey(prevM.k)?nnModel(nnPrevKey(prevM.k)):null, null)); }
+    const fc=nnForecast(prevM.k); return fc?nnMtPreRecs(fc):[]; };
+  const followTbl=(items, M)=>{ const fl=nnMtFollow(items, M); return fl.length ? T('<th>م</th><th class="l">التوصية</th><th>نُفّذ / تحقق</th><th>لم يُنفّذ</th><th class="l">الملاحظات</th>', fl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.t)}</td><td>${tick(r.st)}</td><td>${ctick(r.st)}</td><td class="l">${esc(r.note)}</td></tr>`).join(''),'','dense') : '<p class="note">لا توجد توصيات سابقة مسجّلة في المنصة (أول اجتماع في العام).</p>'; };
+  if(m.kind==='pre'){
+    const fc=nnForecast(m.k); if(!fc) return '';
+    const B=fc.B, bl=fc.base.rk==='final'?`النتائج النهائية ${fc.base.y}`:`${NN_RLABEL[fc.base.rk]} ${fc.base.y}`;
+    agenda=['متابعة توصيات الاجتماع السابق.',`قراءة نتائج ${bl} أساساً للاستعداد.`,`توقعات اللجنة لنتائج ${NN_RLABEL[m.k]}.`,'المواد والشعب والطلاب الأكثر عرضة لعدم تحقيق المستهدف.',`خطة الاستعداد لـ${NN_RLABEL[m.k]}.`,'ما يستجد من أعمال.'];
+    h+=S2('متابعة توصيات الاجتماع السابق', followTbl(prevRecs(), null));
+    h+=S2('بنود الاجتماع', `<ol class="mt-ol">${agenda.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`);
+    const R0=nnReading(B,null,null);
+    h+=S2(`قراءة نتائج ${bl}`, `<p>${esc(nnExecSummary(B,null,null))}</p><div class="mt-2"><div><b>نقاط القوة</b><ul class="ul">${R0.pos.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>نقاط الضعف</b><ul class="ul">${R0.neg.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`);
+    h+=S2(`توقعات اللجنة لنتائج ${NN_RLABEL[m.k]}`, `<p class="note">طريقة التوقع: ${esc(fc.method)}.</p>`
+      + (fc.ach!=null?`<div class="kpis">${kpi('التحصيل المتوقع',f(fc.ach),`المستهدف ${B.TS.ach}%`,fc.ach>=B.TS.ach?'exc':'weak')}${kpi('النجاح المتوقع',f(fc.pass),`المستهدف ${B.TS.pass}%`,fc.pass>=B.TS.pass?'exc':'weak')}${kpi('مواد مرتفعة المخاطر',String(fc.subs.filter(s=>s.risk==='مرتفع').length),'متوقع أن تكون دون المستهدف',fc.subs.some(s=>s.risk==='مرتفع')?'fail':'exc')}</div>`:'')
+      + T('<th class="l">المادة</th><th>الأساس</th><th>تغيّر العام السابق</th><th>التحصيل المتوقع</th><th>النجاح المتوقع</th><th>المستهدف</th><th>درجة المخاطرة</th>', fc.subs.map(s=>`<tr><td class="l">${esc(s.l)}</td><td>${f(s.base)}</td><td>${s.dA==null?'—':`<bdi dir="ltr">${sg(s.dA)}</bdi>`}</td><td class="${toneCls(s.ach)}"><b>${f(s.ach)}</b></td><td>${f(s.pass)}</td><td>${s.t.ach}% / ${s.t.pass}%</td><td class="${s.risk==='مرتفع'?'c-fail':s.risk==='متوسط'?'c-weak':'c-exc'}"><b>${s.risk}</b></td></tr>`).join(''),'','dense'));
+    const lowSec=B.sections.filter(s=>s.ach!=null&&s.ach<targetOf(s.l,B.y).ach).sort((a,b)=>a.ach-b.ach).slice(0,12);
+    const multi=nnMulti(B), C=nnCatAgg(B.cats);
+    h+=S2('المواد والشعب والطلاب الأكثر عرضة للخطر', (lowSec.length?T('<th>الشعبة</th><th class="l">المادة</th><th>التحصيل</th><th>النجاح</th><th class="l">المسؤول</th>', lowSec.map(s=>`<tr><td><b>${esc(s.cls)}</b></td><td class="l">${esc(s.l)}</td><td class="c-fail">${f(s.ach)}</td><td>${f(s.pass)}</td><td class="l">${esc(coordOf(s.l))}</td></tr>`).join(''),'','dense'):'<p class="note">لا توجد شعب دون المستهدف في الأساس.</p>')
+      + `<ul class="ul">${C.n?`<li>${C.o['ضعيف']+C.o['ضعيف جداً']} نتيجة في مستويي «ضعيف» و«ضعيف جداً» تحتاج خططاً فردية.</li>`:''}${multi.length?`<li>${multi.length} طالباً متعثرون في مادتين فأكثر.</li>`:''}${B.absent.length?`<li>${B.absent.length} نتيجة لطلاب غائبين أو منقطعين تحتاج متابعة الحضور.</li>`:''}</ul>`);
+    recs=nnMtPreRecs(fc);
+    const plan=[...fc.subs.filter(s=>s.risk!=='منخفض').map(s=>[`مراجعات مركّزة وتدريب على نماذج الشبكة في ${s.l} (متوقع ${f(s.ach)})`, coordOf(s.l)+' ومعلمو المادة', `قبل ${NN_RLABEL[m.k]} بأسبوعين`]),
+      ['حصص دعم للطلاب في مستويي «ضعيف» و«ضعيف جداً» بخطط فردية','منسقو المواد والمرشد الأكاديمي','أسبوعياً حتى موعد التقييم'],
+      ['التواصل مع أولياء أمور الطلاب المتعثرين والغائبين','المرشد الأكاديمي وشؤون الطلاب','قبل التقييم'],
+      ['مراجعة جاهزية الاختبارات وجداولها وتهيئة القاعات والأجهزة','النائب الأكاديمي ومنسق المشاريع الإلكترونية','قبل التقييم بأسبوع'],
+      ['رفع ملفات التقرير على المنصة فور صدورها وتحليلها في اجتماع ما بعد التقرير','منسق المشاريع الإلكترونية','بعد صدور النتائج مباشرة']];
+    h+=S2(`خطة الاستعداد لـ${NN_RLABEL[m.k]}`, T('<th>م</th><th class="l">الإجراء</th><th class="l">المسؤول</th><th class="l">التوقيت</th>', plan.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td class="l">${esc(r[2])}</td></tr>`).join(''),'','dense'));
+  } else {
+    const M=nnModel(m.k), pk=nnPrevKey(m.k), P=pk&&m.k!=='final'?nnModel(pk):null, py=nnPrevYear(m.k), PY=py?nnModel(m.k,py):null, F=nnReading(M,P,PY);
+    const lbl=m.k==='final'?'النتائج النهائية للعام':NN_RLABEL[m.k];
+    agenda=['متابعة توصيات الاجتماع السابق.',`عرض نتائج ${lbl} (التقرير الكمي).`,'المقارنة بالتقرير السابق وبالعام الماضي.','مقارنة النتائج بتوقعات اللجنة.','التحليل الوصفي: نقاط القوة ونقاط الضعف والتحديات.','الشعب والطلاب ذوو الأولوية في المتابعة.','التوصيات وخطة التحسين وتوقعات التقرير التالي.'];
+    const fc=m.k!=='final'?nnForecast(m.k):null;
+    h+=S2('متابعة توصيات الاجتماع السابق', followTbl(prevRecs(), M));
+    h+=S2('بنود الاجتماع', `<ol class="mt-ol">${agenda.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`);
+    h+=S2(`التقرير الكمي (1): المؤشرات العامة — ${lbl}`, `<p>${esc(nnExecSummary(M,P,PY))}</p>`+T('<th class="l">البيان</th><th>التحصيل</th><th>النجاح</th><th>التصنيف</th>', [[lbl,M],[P&&NN_RLABEL[P.rk],P],[PY&&`${NN_RLABEL[m.k]} ${py}`,PY]].filter(x=>x[1]&&x[1].sum).map(([l,x],i)=>`<tr${i===0?' class="cur"':''}><td class="l"><b>${esc(l)}</b></td><td>${f(x.sum.ach)}</td><td>${f(x.sum.pass)}</td><td>${esc(x.sum.cls||'—')}</td></tr>`).join('')+(fc&&fc.ach!=null?`<tr><td class="l">توقع اللجنة</td><td>${f(fc.ach)}</td><td>${f(fc.pass)}</td><td>—</td></tr>`:''),'','dense'));
+    const subs=[...M.subjects].sort((a,b)=>b.ach-a.ach), sv=(x,l)=>x?(x.subjects.find(s=>nnSameL(s.l,l))||null):null;
+    if(subs.length>1 && P) h+=`<figure class="chart"><figcaption>نسبة التحصيل لكل مادة: ${esc(lbl)} مقارنة بـ${esc(NN_RLABEL[P.rk])}</figcaption>${colChart(subs.map(s=>nnSL(s.l)), [{name:NN_RLABEL[P.rk],color:'#b8a98f',data:subs.map(s=>sv(P,s.l)?.ach??null)},{name:lbl,color:CC.navy,data:subs.map(s=>s.ach)}], {target:subs.map(s=>s.t.ach), H:240})}</figure>`;
+    h+=S2('التقرير الكمي (2): نتائج المواد مقارنة بالمستهدف والتوقعات', T('<th class="l">المادة</th><th>النجاح</th><th>التحصيل</th><th>المستهدف</th><th>الحالة</th><th>عن التقرير السابق</th><th>عن العام السابق</th><th>المتوقع</th><th>الفرق عن المتوقع</th>', subs.map(s=>{ const ok=s.ach>=s.t.ach&&s.pass>=s.t.pass, p=sv(P,s.l), q=sv(PY,s.l), e=fc&&fc.subs.find(x=>nnSameL(x.l,s.l)); const dp=p&&p.ach!=null?s.ach-p.ach:null, dq=q&&q.ach!=null?s.ach-q.ach:null, de=e?s.ach-e.ach:null;
+      return `<tr><td class="l">${esc(s.l)}</td><td>${f(s.pass)}</td><td class="${toneCls(s.ach)}"><b>${f(s.ach)}</b></td><td>${s.t.ach}% / ${s.t.pass}%</td><td class="${ok?'c-exc':'c-fail'}"><b>${ok?'محقق':'غير محقق'}</b></td><td class="${dp==null?'':dp>=0?'c-exc':'c-fail'}"><bdi dir="ltr">${sg(dp)}</bdi></td><td class="${dq==null?'':dq>=0?'c-exc':'c-fail'}"><bdi dir="ltr">${sg(dq)}</bdi></td><td>${e?f(e.ach):'—'}</td><td class="${de==null?'':de>=0?'c-exc':'c-fail'}"><bdi dir="ltr">${sg(de)}</bdi></td></tr>`; }).join(''),'','dense'));
+    const gs=M.grades;
+    if(gs.length) h+=S2('التقرير الكمي (3): نسبة التحصيل في المواد حسب الصف', T('<th class="l">المادة</th>'+gs.map(g=>`<th>${GRADE_AR[g]||g}</th>`).join(''), subs.map(s=>`<tr><td class="l">${esc(s.l)}</td>${gs.map(g=>{ const v=(s.byG.find(x=>x.g===g)||{}).ach; return `<td class="h ${heat(v)}">${nf(v)}</td>`; }).join('')}</tr>`).join(''),'','heat dense'));
+    const C=nnCatAgg(M.cats);
+    if(C.n) h+=S2('التقرير الكمي (4): مستويات الطلاب', T(NN_CATS.map(c=>`<th>${c}</th>`).join('')+'<th>المجموع</th>', `<tr>${NN_CATS.map(c=>`<td><b>${C.o[c]}</b><br><small>${r1(C.o[c]/C.n*100)}%</small></td>`).join('')}<td>${C.n}</td></tr>`,'','dense'));
+    const pri=M.sections.filter(s=>s.ach!=null&&s.ach<targetOf(s.l,M.y).ach).sort((a,b)=>a.ach-b.ach).slice(0,12);
+    if(pri.length) h+=S2('التقرير الكمي (5): الشعب ذات الأولوية في المتابعة', T('<th>الشعبة</th><th class="l">المادة</th><th>التحصيل</th><th>النجاح</th><th>الفرق عن متوسط المادة</th>', pri.map(s=>{ const a=(M.subjects.find(x=>x.l===s.l)||{}).ach; return `<tr><td><b>${esc(s.cls)}</b></td><td class="l">${esc(s.l)}</td><td class="c-fail">${f(s.ach)}</td><td>${f(s.pass)}</td><td><bdi dir="ltr">${sg(a!=null?s.ach-a:null)}</bdi></td></tr>`; }).join(''),'','dense'));
+    if(fc){ const hit=fc.subs.filter(e=>{ const s=sv(M,e.l); return s&&Math.abs(s.ach-e.ach)<=2; }).length; h+=S2('مقارنة النتائج بتوقعات اللجنة', `<p>${hit} من ${fc.subs.length} مواد جاءت نتيجتها ضمن ±2 نقطة من توقع اللجنة. ${fc.ach!=null&&M.sum?`التحصيل العام ${f(M.sum.ach)} مقابل توقع ${f(fc.ach)} (${M.sum.ach>=fc.ach?'أعلى':'أدنى'} بـ${r1(Math.abs(M.sum.ach-fc.ach))} نقطة).`:''}</p>`); }
+    h+=S2('التحليل الوصفي للنتائج', `<div class="mt-2"><div><b>نقاط القوة (الإيجابيات)</b><ul class="ul">${F.pos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>نقاط الضعف والتحديات</b><ul class="ul">${F.neg.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`);
+    recs=nnMtRecs(M,F);
+    const bad=subs.filter(s=>!(s.ach>=s.t.ach&&s.pass>=s.t.pass));
+    const nk=NN_MORDER[NN_MORDER.indexOf(m.k)+1];
+    const plan=[...bad.map(s=>[s.l, `خطة علاجية مركّزة ومراجعة نواتج التعلم ذات الأداء المنخفض`, coordOf(s.l)+' ومعلمو المادة', nk?`حتى ${NN_RLABEL[nk]}`:'بداية العام القادم', `تحصيل ${s.t.ach}% ونجاح ${s.t.pass}% فأكثر`]),
+      ...(C.n&&C.o['ضعيف جداً']?[['الطلاب في مستوى «ضعيف جداً»',`خطط فردية لـ${C.o['ضعيف جداً']} نتيجة بإشراك أولياء الأمور`,'المرشد الأكاديمي ومنسقو المواد','أسبوعياً','انتقال 50% منهم إلى مستوى أعلى']]:[]),
+      ...(pri.length?[['الشعب ذات الأولوية','زيارات صفية وتبادل خبرات مع الشعب الأعلى أداءً','النائب الأكاديمي والمنسقون','خلال الفصل','تقليص الفجوة إلى أقل من 5 نقاط']]:[]),
+      ['المتفوقون','برامج إثرائية للمحافظة على مستوى «ممتاز»','منسقو المواد','خلال الفصل','ثبات نسبة «ممتاز» أو ارتفاعها']];
+    h+=S2('خطة تحسين الأداء', T('<th>م</th><th class="l">المجال / الفئة</th><th class="l">الإجراء</th><th class="l">المسؤول</th><th class="l">الإطار الزمني</th><th class="l">مؤشر النجاح</th>', plan.map((r,i)=>`<tr><td>${i+1}</td>${r.map(x=>`<td class="l">${esc(x)}</td>`).join('')}</tr>`).join(''),'','dense'));
+    if(nk && nnMtBase(nk)) { const nf_=nnForecast(nk); if(nf_&&nf_.subs.length) h+=S2(`توقعات اللجنة لـ${NN_RLABEL[nk]}`, `<p class="note">طريقة التوقع: ${esc(nf_.method)}.</p>`+T('<th class="l">المادة</th><th>التحصيل المتوقع</th><th>النجاح المتوقع</th><th>درجة المخاطرة</th>', nf_.subs.map(s=>`<tr><td class="l">${esc(s.l)}</td><td>${f(s.ach)}</td><td>${f(s.pass)}</td><td class="${s.risk==='مرتفع'?'c-fail':s.risk==='متوسط'?'c-weak':'c-exc'}"><b>${s.risk}</b></td></tr>`).join(''),'','dense')); }
+  }
+  h+=S2('التوصيات', `<ol class="mt-ol">${recs.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ol>`);
+  const mem=nnMtMembers();
+  h+=S2('الحضور', T('<th>م</th><th class="l">الاسم</th><th class="l">المسمى الوظيفي</th><th>التوقيع</th>', mem.map((x,i)=>`<tr><td>${i+1}</td><td class="l">${esc(x.n)}</td><td class="l">${esc(x.r)}</td><td style="min-width:150px">${sigImgH(sigFor(x.r,x.n))}</td></tr>`).join(''),'','dense'));
+  return `${head}${h}<div class="keep">${sig([['مقرر اللجنة',''],['النائب الأكاديمي',SETTINGS.deputy],['مدير المدرسة',SETTINGS.principal]])}</div>`;
+}
+function nnMtPreRecs(fc){
+  const r=fc.subs.filter(s=>s.risk!=='منخفض').map(s=>({t:`رفع الاستعداد في ${s.l} لتحقيق تحصيل ${s.t.ach}% ونجاح ${s.t.pass}% (المتوقع ${r1(s.ach)}%).`, l:s.l, tach:s.t.ach, tpass:s.t.pass}));
+  r.push({t:'تنفيذ حصص الدعم والخطط الفردية للطلاب المتعثرين ومتابعة حضورهم.'});
+  r.push({t:'تحليل النتائج فور صدورها في اجتماع ما بعد التقرير ومقارنتها بتوقعات اللجنة.'});
+  return r;
+}
+function pNNCommittee(){
+  const list=nnMeetings();
+  const head=RH('محاضر اجتماعات لجنة التحصيل','اجتماع قبل كل تقرير من تقارير الشبكة الوطنية وبعده',[['العام الدراسي',currentYear],['تاريخ الإصدار',TODAY]]);
+  if(!list.length) return `<div class="sheet">${head}${empty('لا توجد تقارير للشبكة الوطنية لهذا العام أو للعام السابق')}</div>`;
+  if(!list.some(x=>x.id===st.nnMt)) st.nnMt=list[list.length-1].id;
+  const m=list.find(x=>x.id===st.nnMt);
+  const tools=`<div class="r-tools noprint"><label class="f">الاجتماع <select data-set="nnMt">${list.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${x.no}. ${esc(nnMtTitle(x))}</option>`).join('')}</select></label><span class="sp"></span><button class="btn sm pri" data-act="nnmtword">${ico('report')}تنزيل Word</button><button class="btn sm" data-act="nnmtpdf">${ico('download')}تنزيل PDF</button></div>`;
+  return `<div class="sheet">${RH(`محضر اجتماع لجنة التحصيل — رقم (${m.no})`, esc(nnMtTitle(m)), [['العام الأكاديمي',currentYear],['المرجع','الشبكة الوطنية'],['تاريخ الإصدار',TODAY]])}${tools}<p class="note noprint">خانات اليوم والتاريخ والساعة متروكة فارغة لتعبئتها في ملف Word حسب موعد الاجتماع. التوصيات السابقة تُتابَع تلقائياً بنتائج التقرير عند توفرها.</p>${nnMeetingHtml(m)}</div>`;
+}
+Object.assign(ACT,{
+  async nnmtword(){ if(!isFull()) return; const m=nnMeetings().find(x=>x.id===st.nnMt); if(!m) return; busy('جارٍ إنشاء ملف Word…'); await frame();
+    try{ const html=renderWith({page:'nncommittee'}, pNNCommittee), t=`محضر اجتماع لجنة التحصيل رقم ${m.no} - ${nnMtTitle(m)}`; download(safeName(t)+` - ${currentYear}.docx`, await htmlToDocx(html, t)); if(typeof audit==='function') audit('تنزيل محضر لجنة التحصيل', t); }
+    catch(e){ console.error(e); alert('تعذّر إنشاء ملف Word: '+(e.message||e)); } finally{ busy(''); } },
+  async nnmtpdf(){ if(!isFull()) return; const m=nnMeetings().find(x=>x.id===st.nnMt); if(!m) return; const html=renderWith({page:'nncommittee'}, pNNCommittee); await savePdf(safeName(`محضر اجتماع لجنة التحصيل رقم ${m.no} - ${nnMtTitle(m)}`)+` - ${currentYear}.pdf`, html); },
+});
 
 (async()=>{ opsInit(); uiInit(); await load(); if(await cloudDetect()){ cloudBoot(); return; } if(restoreSession()){ syncFilters(); if(['teacher','coord'].includes(role()) && D() && !location.hash) st.page='my'; applyHash(); renderAll(); } else showLogin(); })();
 
