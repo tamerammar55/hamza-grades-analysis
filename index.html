@@ -4277,7 +4277,7 @@ async function htmlToDocx(html, title){
       if(c.contains('m4-hd')||c.contains('m4-ft')||c.contains('noprint')) return;
       if(c.contains('m4-bar')){ body+=`<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="${usable}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${['top','left','bottom','right'].map(b=>`<w:${b} w:val="single" w:sz="6" w:color="8A1538"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${usable}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${wCell(W.p(W.run(cwTxt(el),{b:true,sz:26,color:'FFFFFF'}),{jc:'left',after:0,before:0,keep:true}),{w:usable,fill:'8A1538'})}</w:tr></w:tbl>`+W.p('',{after:40,keep:true}); return; }
       if(c.contains('m4-dh')){ body+=cwPara(cwTxt(el),{b:true,sz:26,color:'17212E',keep:true,before:120,after:60}); return; }
-      if(el.tagName==='OL'||el.tagName==='UL'){ const ol=el.tagName==='OL', sub=!!el.closest('.m4-d'); [...el.children].forEach((li,i)=>{ body+=W.p(W.run(ol?`${i+1}. `:(sub?'o  ':'•  '),{b:ol,sz:24,color:'8A1538'})+W.run(cwTxt(li).replace(/^[0-9]+[.] */,''),{sz:24}),{jc:'both',after:40,line:276}); }); return; }
+      if(el.tagName==='OL'||el.tagName==='UL'){ const ol=el.tagName==='OL', sub=!!el.closest('.m4-d'); [...el.children].forEach((li,i)=>{ body+=W.p(W.run(ol?`${i+1}. `:(sub?'o  ':'•  '),{b:ol,sz:24,color:'8A1538'})+(()=>{ const t=cwTxt(li).replace(/^[0-9]+[.] */,''), b0=li.querySelector(':scope > b:not(.m4-n)'); const bt=b0&&t.startsWith(cwTxt(b0))?cwTxt(b0):''; return (bt?W.run(bt,{b:true,sz:24}):'')+W.run(t.slice(bt.length),{sz:24}); })(),{jc:'both',after:40,line:276}); }); return; }
     }
     if(c.contains('rh')){
       const h1=el.querySelector('h1'), sub=el.querySelector('.ttl p'), meta=[...el.querySelectorAll('.meta > span')];
@@ -6645,7 +6645,70 @@ function nnMeetings(y=currentYear){
   if(R.final) out.push({k:'final', kind:'post'});
   return out.map((m,i)=>({...m, no:i+1, id:m.kind+'_'+m.k}));
 }
-const nnMtTitle = m => m.kind==='pre' ? `اجتماع ما قبل ${NN_RLABEL[m.k]}` : `اجتماع ما بعد ${m.k==='final'?'النتائج النهائية للعام':NN_RLABEL[m.k]}`;
+const NN_TEST={r1:'اختبارات منتصف الفصل الدراسي الأول', r2:'اختبارات نهاية الفصل الدراسي الأول', r3:'اختبارات منتصف الفصل الدراسي الثاني', r4:'اختبارات نهاية الفصل الدراسي الثاني'};
+const NN_RFULL = k => k==='final' ? 'النتائج النهائية' : `${NN_RLABEL[k]} (${NN_TEST[k]}${k==='r4'?' والاختبارات التحصيلية للصف التاسع':''})`;
+const nnMtShort = m => `محضر لجنة التحصيل ${m.no} - ${m.kind==='pre'?'قبل':'بعد'} ${m.k==='final'?'النتائج النهائية':NN_RLABEL[m.k]} ${currentYear}`;
+const nnMtTitle = (m, y=currentYear) => `${m.kind==='pre'?'اجتماع ما قبل':'اجتماع ما بعد'} ${NN_RFULL(m.k)} — العام الدراسي ${y}`;
+// نتائج المدرسة في TIMSS 2023 (من تقرير المدرسة)
+const NN_TIMSS={cycle:2023, next:2027, n:31, sci:494, math:454, intl:478, mathTr:[[2011,423],[2015,426],[2019,424],[2023,454]], sciTr:[[2011,454],[2023,494]], algebra:479, bio:504, phys:499, apply:509, know:499, sciHigh:25, sciAdv:4, mathHigh:7};
+const nnSubCats = (M,l) => nnCatAgg(M.cats.filter(r=>nnSameL(r.l,l)));
+const nnG9 = M => M.subjects.map(s=>({l:s.l, t:s.t, v:((s.byG||[]).find(x=>String(x.g)==='9')||{}).ach})).filter(x=>x.v!=null);
+const nnMS = M => M.subjects.filter(s=>/رياضيات|علوم/.test(s.l));
+// بنود إضافية: الاختبارات وتحكيمها، مجموعات التقوية، الخطط العلاجية والإثرائية، خطط تحسين المعلمين، التقارير الكمية والوصفية، الصف التاسع، TIMSS
+function nnMtExtra(m, X, P, ctx){
+  const {f, T, esc, coordOf, sg} = ctx, k=m.k, test=NN_TEST[k]||'', lbl=NN_RFULL(k), items=[], plan=[], recs=[], agenda=[];
+  const subs=[...X.subjects].filter(s=>s.ach!=null).sort((a,b)=>a.ach-b.ach);
+  const weakOf=l=>{ const c=nnSubCats(X,l); return c.n?(c.o['ضعيف']||0)+(c.o['ضعيف جداً']||0):null; }, excOf=l=>{ const c=nnSubCats(X,l); return c.n?(c.o['ممتاز']||0):null; };
+  const ul=a=>`<ul class="ul">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const remTbl=()=>T('<th class="l">المادة</th><th>ضعيف وضعيف جداً<br><small>خطة علاجية</small></th><th>ممتاز<br><small>خطة إثرائية</small></th><th class="l">المسؤول</th>', subs.map(s=>{ const w=weakOf(s.l), e=excOf(s.l); return `<tr><td class="l">${esc(s.l)}</td><td class="${w?'c-fail':''}"><b>${w??'—'}</b></td><td class="c-exc"><b>${e??'—'}</b></td><td class="l">${esc(coordOf(s.l))} ومعلمو المادة</td></tr>`; }).join(''),'','dense');
+  const ms=nnMS(X), g8=s=>((s.byG||[]).find(x=>String(x.g)==='8')||{}).ach;
+  const timss=[`نتائج المدرسة في TIMSS ${NN_TIMSS.cycle} (عينة ${NN_TIMSS.n} طالباً من الصف الثامن، اختبار إلكتروني e-TIMSS): <b>العلوم ${NN_TIMSS.sci} نقطة</b> متجاوزةً المتوسط الدولي (${NN_TIMSS.intl}) بـ${NN_TIMSS.sci-NN_TIMSS.intl} نقطة، و<b>الرياضيات ${NN_TIMSS.math} نقطة</b> دون المتوسط الدولي بـ${NN_TIMSS.intl-NN_TIMSS.math} نقطة.`,
+    `اتجاه الأداء: الرياضيات ${NN_TIMSS.mathTr.map(([a,b])=>`${b} (${a})`).join(' ← ')}، والعلوم من ${NN_TIMSS.sciTr[0][1]} (${NN_TIMSS.sciTr[0][0]}) إلى ${NN_TIMSS.sciTr[1][1]} (${NN_TIMSS.sciTr[1][0]}) — أعلى أداء للمدرسة منذ بدء مشاركاتها.`,
+    `نقاط القوة: الجبر (${NN_TIMSS.algebra})، الأحياء (${NN_TIMSS.bio})، الفيزياء (${NN_TIMSS.phys})، ومجالا «التطبيق» (${NN_TIMSS.apply}) و«المعرفة» (${NN_TIMSS.know}) في العلوم.`,
+    `المستويات الدولية: ${NN_TIMSS.sciHigh}% في المستوى العالي و${NN_TIMSS.sciAdv}% في المتقدم في العلوم، مقابل ${NN_TIMSS.mathHigh}% فقط في المستوى العالي في الرياضيات؛ فالرياضيات أولوية الاستعداد للدورة القادمة TIMSS ${NN_TIMSS.next}.`,
+    ...(ms.length?[`نتائج الشبكة الوطنية الحالية: ${ms.map(s=>`${esc(s.l)} ${f(s.ach)}${g8(s)!=null?` (الصف الثامن ${f(g8(s))})`:''}`).join('، ')}.`]:[]),
+  ];
+  const intlGoals=['<b>تحليل الكفايات:</b> مواءمة منهج الطلاب مع إطار العمل الرياضي لاختبار PISA (النمذجة، التفسير، التوظيف الرياضي) وإطار اختبارات TIMSS، ومع إطار الثقافة العلمية في العلوم.','<b>دعم الطلاب:</b> خطة دعم نوعية تركز على حل المشكلات في سياقات حياتية واقعية لرفع أداء الطلاب في الاختبارات الدولية.'];
+  const intlActs=['<b>فك شفرة أسئلة PISA وTIMSS:</b> الاختبارات لا تقيس الحفظ بل «الثقافة الرياضية والعلمية»؛ يركز المعلمون على أسئلة تتطلب استنتاج المعطيات من نصوص ورسوم بيانية معقدة بدلاً من العمليات الحسابية المباشرة.','<b>استراتيجية «سياق من واقع الحياة»:</b> تخصيص جزء من حصة أسبوعية أو مهمة منزلية لمسألة واحدة مرتبطة بسياق (شخصي، مهني، مجتمعي، علمي)، وتدريب الطلاب على تحويل الموقف الحياتي إلى نموذج رياضي.','<b>تطوير القراءة الرياضية (Mathematical Literacy):</b> معالجة تدني مستوى الاستيعاب القرائي في المسائل الطويلة بتدريب الطلاب على استخراج الكلمات المفتاحية من النصوص اللفظية المكثفة.','<b>محاكاة بيئة الاختبار الرقمي:</b> لأن PISA وTIMSS يُجريان عبر الحاسوب، تُفعَّل واجبات أسبوعية عبر «منصة قطر للتعليم» تعتمد التفاعل الرقمي والآلات الحاسبة المدمجة لكسر حاجز الرهبة التقنية.','<b>التمايز في مهارات التفكير العليا:</b> تقسيم الطلاب حسب قدراتهم التحليلية؛ التركيز مع منخفضي التحصيل على «تفسير النتائج»، وتكليف المتميزين (مرشحي الأولمبياد) بمهام «البرهنة والنمذجة» المعقدة.','<b>بنك مهام PISA وTIMSS الموحّد:</b> تعاون المعلمين لتجميع نماذج من اختبارات الأعوام السابقة وتوزيعها ملحقاً إثرائياً موحداً لجميع الصفوف المستهدفة.'];
+  const intlFollow=['إطلاق مبادرة «سفير الاختبارات الدولية» للطلاب الذين يظهرون قدرة متميزة في ربط الرياضيات والعلوم بالواقع، ونشر قصص نجاحهم في لوحات الشرف.','التغذية الراجعة النوعية: التوقف عن «صح/خطأ» في تصحيح المهام الأدائية، واستبدالها بتعليقات تركز على «منطق الحل» والخطوات المنطقية.','المتابعة والتقييم: زيارات صفية دورية من المنسقين لمتابعة تطبيق «خمس دقائق» من أسئلة الاختبارات الدولية في الحصة لتفريد التعلم، والتأكد من جودة النقاش بين الطلاب.'];
+  const intlHtml=post=>`<div class="sub-h">نتائج المدرسة السابقة</div>${ul(timss)}<div class="sub-h">الأهداف</div>${ul(intlGoals)}<div class="sub-h">${post?'متابعة تنفيذ الإجراءات المعتمدة':'الإجراءات المعتمدة'}</div>${ul(intlActs.map(x=>post?x+' <span class="c-mut">— يعرض منسقا الرياضيات والعلوم مستوى التنفيذ وشواهده.</span>':x))}<div class="sub-h">التحفيز والتغذية الراجعة والمتابعة</div>${ul(intlFollow)}`;
+  const INTL_T='الاستعداد للاختبارات الدولية (TIMSS وPISA) في الرياضيات والعلوم';
+  if(m.kind==='pre'){
+    agenda.push(`إعداد ${test} وتحكيمها${k==='r4'?' (عدا الصف التاسع: الاختبارات التحصيلية من الوزارة)':''}.`,'مجموعات التقوية قبل الاختبار.','الخطط العلاجية للطلاب الضعاف والخطط الإثرائية للمتفوقين.','خطط تحسين الأداء لدى المعلمين ومتابعتها.');
+    if(k==='r4') agenda.push('الاستعداد للاختبارات التحصيلية للصف التاسع.');
+    agenda.push('الاستعداد للاختبارات الدولية (TIMSS وPISA) في مادتي الرياضيات والعلوم.');
+    const grs=k==='r4'?'السابع والثامن':'السابع والثامن والتاسع';
+    items.push([`إعداد ${test} وتحكيمها`, ul([`يُعدّ منسقو المواد ومعلموها اختبارات الصفوف ${grs} وفق جداول المواصفات ونواتج التعلم المقررة، بمستويات معرفية متدرجة (معرفة، تطبيق، استدلال).`,
+      'تُسلَّم الاختبارات لمحكّمي المواد قبل موعدها بأسبوعين على الأقل، وتُعدَّل وفق ملاحظاتهم، ثم يعتمدها النائب الأكاديمي.',
+      ...(k==='r4'?['<b>الصف التاسع:</b> الاختبارات التحصيلية تأتي من الوزارة، ولا تُعَدّ أو تُحكَّم في المدرسة؛ ويقتصر دور المدرسة على تهيئة الطلاب وتدريبهم على نماذج مماثلة.']:[]),
+      'مراجعة سرية الاختبارات وطباعتها وتجهيز القاعات واللجان وفق التعليمات.'])
+      + T('<th class="l">المادة</th><th class="l">المسؤول عن الإعداد</th><th class="l">التحكيم</th><th>الصفوف</th>', X.subjects.map(s=>`<tr><td class="l">${esc(s.l)}</td><td class="l">${esc(coordOf(s.l))} ومعلمو المادة</td><td class="l">محكّم المادة</td><td>${k==='r4'?'7، 8 (9 من الوزارة)':'7، 8، 9'}</td></tr>`).join(''),'','dense')]);
+    const tg=subs.filter(s=>(weakOf(s.l)||0)>0 || s.ach<s.t.ach);
+    items.push(['مجموعات التقوية قبل الاختبار', ul([`تُقام مجموعات تقوية في المواد المستهدفة قبل ${test} بأسبوعين على الأقل، للطلاب في مستويي «ضعيف» و«ضعيف جداً» ومن هم قريبون من حد النجاح.`,'يُوثَّق حضور الطلاب ومحتوى كل جلسة، ويُقاس أثر المجموعات في اجتماع ما بعد التقرير.'])
+      + (tg.length?T('<th class="l">المادة</th><th>التحصيل في الأساس</th><th>الطلاب المستهدفون</th><th class="l">المسؤول</th><th class="l">التوقيت</th>', tg.map(s=>`<tr><td class="l">${esc(s.l)}</td><td>${f(s.ach)}</td><td><b>${weakOf(s.l)??'—'}</b></td><td class="l">${esc(coordOf(s.l))}</td><td class="l">قبل الاختبار بأسبوعين</td></tr>`).join(''),'','dense'):'<p class="note">لا توجد مواد تحتاج مجموعات تقوية وفق نتائج الأساس.</p>')]);
+    items.push(['الخطط العلاجية للطلاب الضعاف والخطط الإثرائية للمتفوقين', ul(['يُعدّ معلم كل شعبة خطة علاجية فردية لطلاب «ضعيف» و«ضعيف جداً» (أهداف محددة، أنشطة، تقويم مرحلي)، بإشراك أولياء الأمور والمرشد الأكاديمي.','وتُعدّ خطة إثرائية لطلاب «ممتاز» (مسابقات، مشاريع، أسئلة تفكير عليا) للمحافظة على مستواهم.'])+remTbl()]);
+    items.push(['خطط تحسين الأداء لدى المعلمين', ul([`يحدّث كل معلم خطة تحسين الأداء لشعبه بناءً على نتائج الأساس، ويعتمدها المنسق قبل ${test}.`,'يتابع المنسق تنفيذ الخطط أسبوعياً (زيارات صفية، سجلات المتابعة، أعمال الطلاب)، ويرفع تقريراً موجزاً للنائب الأكاديمي.','تُقيَّم الخطط بعد صدور التقرير في اجتماع ما بعد التقرير، وتُعدَّل الإجراءات غير المجدية.'])]);
+    if(k==='r4'){ const g9=nnG9(X); items.push(['الاستعداد للاختبارات التحصيلية للصف التاسع', ul(['الاختبارات التحصيلية للصف التاسع تُعدّ من الوزارة، ونتائجها جزء من التقرير الرابع؛ لذا تحظى بأولوية خاصة في المتابعة.','تنفيذ اختبارات تجريبية بنمط الوزارة، ومراجعات مكثفة ومجموعات تقوية لطلاب الصف التاسع، والتواصل مع أولياء الأمور.'])
+      + (g9.length?T('<th class="l">المادة</th><th>تحصيل الصف التاسع (الأساس)</th><th>المستهدف</th><th>الفجوة</th>', g9.sort((a,b)=>a.v-b.v).map(x=>`<tr><td class="l">${esc(x.l)}</td><td class="${x.v<x.t.ach?'c-fail':'c-exc'}"><b>${f(x.v)}</b></td><td>${x.t.ach}%</td><td><bdi dir="ltr">${sg(x.v-x.t.ach)}</bdi></td></tr>`).join(''),'','dense'):'')]); }
+    items.push([INTL_T, intlHtml(false)]);
+    plan.push([`تسليم ${test} للتحكيم واعتمادها${k==='r4'?' (عدا الصف التاسع)':''}`,'منسقو المواد ومحكّمو المواد','قبل الاختبار بأسبوعين'],['تنفيذ مجموعات التقوية للطلاب المستهدفين وتوثيق الحضور','منسقو المواد ومعلموها','أسبوعان قبل الاختبار'],['اعتماد خطط تحسين الأداء المحدّثة للمعلمين','منسقو المواد','قبل الاختبار'],...(k==='r4'?[['اختبارات تجريبية ومراجعات مكثفة للصف التاسع بنمط الاختبارات التحصيلية','منسقو المواد ومعلمو الصف التاسع','قبل الاختبارات التحصيلية']]:[]),['بناء بنك مهام موحّد من أسئلة PISA وTIMSS للأعوام السابقة وتوزيعه ملحقاً إثرائياً','منسقا الرياضيات والعلوم ومعلمو المادتين','خلال الفصل'],['مسألة «سياق من واقع الحياة» أسبوعياً وواجبات رقمية عبر منصة قطر للتعليم','معلمو الرياضيات والعلوم','أسبوعياً'],['زيارات صفية لمتابعة «خمس دقائق» من أسئلة الاختبارات الدولية','منسقا الرياضيات والعلوم','دورياً']);
+    recs.push(`تسليم ${test} لمحكّمي المواد قبل موعدها بأسبوعين واعتمادها${k==='r4'?' لجميع الصفوف عدا الصف التاسع (الاختبارات التحصيلية من الوزارة)':''}.`,'بدء مجموعات التقوية في المواد المستهدفة قبل الاختبار بأسبوعين على الأقل ومتابعة حضور الطلاب.','تفعيل الخطط العلاجية للطلاب الضعاف والإثرائية للمتفوقين وتوثيقها.','اعتماد خطط تحسين الأداء المحدّثة للمعلمين ومتابعتها أسبوعياً من المنسقين.',...(k==='r4'?['تكثيف الاستعداد للاختبارات التحصيلية للصف التاسع بنماذج مماثلة لاختبارات الوزارة.']:[]),'تطبيق «خمس دقائق» من أسئلة PISA وTIMSS في حصص الرياضيات والعلوم، ومسألة «سياق من واقع الحياة» أسبوعياً، وواجبات رقمية عبر منصة قطر للتعليم.','إطلاق مبادرة «سفير الاختبارات الدولية» واعتماد التغذية الراجعة النوعية على منطق الحل بدل «صح/خطأ».');
+  } else {
+    agenda.push('متابعة خطط تحسين الأداء لدى المعلمين وأثر مجموعات التقوية.','التقارير الكمية والوصفية للنتائج من المعلمين والمنسقين.','الخطط العلاجية للطلاب الضعاف والخطط الإثرائية للمتفوقين.');
+    if(k==='r4'||k==='final') agenda.push('نتائج الاختبارات التحصيلية للصف التاسع.');
+    agenda.push('الاستعداد للاختبارات الدولية (TIMSS وPISA) في مادتي الرياضيات والعلوم.');
+    items.push(['متابعة خطط تحسين الأداء وأثر مجموعات التقوية', T('<th class="l">المادة</th><th>التحصيل</th><th>المستهدف</th><th>ضعيف وضعيف جداً الآن</th>'+(P?'<th>في التقرير السابق</th>':'')+'<th class="l">قرار اللجنة بشأن الخطة</th>', subs.map(s=>{ const ok=s.ach>=s.t.ach&&s.pass>=s.t.pass, w=weakOf(s.l), pw=P?(()=>{ const c=nnSubCats(P,s.l); return c.n?(c.o['ضعيف']||0)+(c.o['ضعيف جداً']||0):null; })():null;
+      return `<tr><td class="l">${esc(s.l)}</td><td class="${ok?'c-exc':'c-fail'}"><b>${f(s.ach)}</b></td><td>${s.t.ach}% / ${s.t.pass}%</td><td>${w??'—'}</td>${P?`<td>${pw??'—'}</td>`:''}<td class="l">${ok?'تحققت الأهداف — تستمر الخطة بإجراءاتها':'لم تتحقق الأهداف — تُراجع الخطة وتُعدَّل الإجراءات وتستمر مجموعات التقوية'}</td></tr>`; }).join(''),'','dense')
+      + ul(['يقدّم كل معلم ما نفّذه من خطة تحسين الأداء وشواهده، ويقيّم المنسق أثرها في نتائج شعب المعلم.','يُقاس أثر مجموعات التقوية بمقارنة عدد طلاب «ضعيف» و«ضعيف جداً» ونتائج الطلاب المشاركين بالتقرير السابق.'])]);
+    items.push(['التقارير الكمية والوصفية للنتائج من المعلمين والمنسقين', ul([`يُعدّ كل معلم تقريراً كمياً ووصفياً لنتائج شعبه في ${lbl}: نسب النجاح والتحصيل، توزيع المستويات، تحليل الأسئلة ونواتج التعلم، أسباب التدني، والإجراءات المقترحة.`,'يجمع المنسق تقارير معلمي القسم في تقرير قسم موحّد يتضمن المقارنة بالتقرير السابق وبالعام الماضي، ويعرضه على النائب الأكاديمي.','تُسلَّم التقارير خلال أسبوع من صدور النتائج، وتُحفظ في ملف لجنة التحصيل.'])
+      + T('<th class="l">المادة</th><th class="l">المسؤول</th><th class="l">المطلوب</th><th class="l">الموعد</th>', X.subjects.map(s=>`<tr><td class="l">${esc(s.l)}</td><td class="l">${esc(coordOf(s.l))}</td><td class="l">تقارير المعلمين + تقرير القسم (كمي ووصفي)</td><td class="l">خلال أسبوع</td></tr>`).join(''),'','dense')]);
+    items.push(['الخطط العلاجية للطلاب الضعاف والخطط الإثرائية للمتفوقين', ul(['تُحدَّث الخطط العلاجية الفردية لطلاب «ضعيف» و«ضعيف جداً» في ضوء النتائج الحالية، ويُتابَع تقدمهم أسبوعياً.','تُنفَّذ الخطط الإثرائية لطلاب «ممتاز» للمحافظة على مستواهم ورفع نسبة التميز.'])+remTbl()]);
+    if(k==='r4'||k==='final'){ const g9=nnG9(X), p9=P?nnG9(P):[]; if(g9.length) items.push(['نتائج الاختبارات التحصيلية للصف التاسع', `<p>اختبارات الصف التاسع في التقرير الرابع اختبارات تحصيلية معدّة من الوزارة.</p>`+T('<th class="l">المادة</th><th>تحصيل الصف التاسع</th><th>المستهدف</th><th>الحالة</th>'+(p9.length?'<th>عن التقرير السابق</th>':''), g9.sort((a,b)=>b.v-a.v).map(x=>{ const q=p9.find(z=>nnSameL(z.l,x.l)); return `<tr><td class="l">${esc(x.l)}</td><td class="${x.v<x.t.ach?'c-fail':'c-exc'}"><b>${f(x.v)}</b></td><td>${x.t.ach}%</td><td><b class="${x.v>=x.t.ach?'c-exc':'c-fail'}">${x.v>=x.t.ach?'محقق':'غير محقق'}</b></td>${p9.length?`<td><bdi dir="ltr">${q?sg(x.v-q.v):'—'}</bdi></td>`:''}</tr>`; }).join(''),'','dense')]); }
+    items.push([INTL_T, intlHtml(true)]);
+    recs.push(`تسليم التقارير الكمية والوصفية لنتائج ${NN_RLABEL[k]||'النتائج النهائية'} من المعلمين والمنسقين خلال أسبوع.`,'تحديث خطط تحسين الأداء للمعلمين في ضوء النتائج ومتابعتها أسبوعياً من المنسقين.','استمرار مجموعات التقوية وتوجيهها للطلاب في مستويي «ضعيف» و«ضعيف جداً».','تنفيذ الخطط العلاجية للطلاب الضعاف والإثرائية للمتفوقين ومتابعتها.','متابعة تنفيذ خطة الاستعداد للاختبارات الدولية (بنك مهام PISA وTIMSS، دقائق الأسئلة الدولية، الواجبات الرقمية، سفير الاختبارات الدولية) في الرياضيات والعلوم.');
+  }
+  return {agenda, items, plan, recs};
+}
 // توقعات اللجنة: نتيجة الأساس + التغيّر الذي حدث بين التقريرين نفسيهما في العام السابق
 function nnForecast(rk, y=currentYear){
   const b=nnMtBase(rk,y); if(!b) return null;
@@ -6693,6 +6756,7 @@ function nnMeetingHtml(m){
   const y=currentYear, f=x=>x==null?'—':r1(x)+'%', sg=d=>d==null?'—':(d>0?'+':'')+r1(d);
   let DNO=0; const BAR=(t,b)=>`<section class="m4-sec"><div class="m4-bar">${esc(t)}</div>${b}</section>`, S2=(t,b)=>`<section class="m4-d"><div class="m4-dh">${++DNO}. ${esc(t)}</div><div class="m4-db">${b}</div></section>`, tick=v=>v===true?'✓':'', ctick=v=>v===false?'✓':'';
   const coordOf=l=>coordName(l)||'منسق المادة';
+  const CTX={f, T, esc, coordOf, sg};
   const E=nnMtGet(m.id), H_=E.head||{};
   const yy=String(y).split(/[-–\/]/), yl=yy.length>1?`${yy[0]} / ${yy[1]}`:y;
   const L_=x=>`data-fill="8A1538" data-color="FFFFFF"`, opt=(v,cur)=>`<td class="m4-o${v===cur?' on':''}" ${v===cur?'data-fill="FFFF00"':''}><b>${v}</b></td>`;
@@ -6704,12 +6768,12 @@ function nnMeetingHtml(m){
     <tr><td>${esc(H_.day||nnMtDay(H_.date))||'&nbsp;'}</td><td colspan="2">${H_.date?esc(nnMtDate(H_.date).split('/').reverse().join('/').replace(/\//g,'\u200F/\u200F')):'&nbsp;'}</td><td>${esc(H_.time||'')||'&nbsp;'}</td><td colspan="2">${esc(H_.place||'قاعة الاجتماعات')}</td></tr>
     <tr><td class="m4-l" ${L_()}>الاجتماع بقيادة</td><td colspan="2">${esc(H_.lead||'مدير المدرسة')}</td><td class="m4-l" ${L_()}>الفئة المستهدفة</td><td colspan="2">لجنة التحصيل الأكاديمي</td></tr>
     <tr><td class="m4-l" ${L_()}>نوع الاجتماع</td>${opt('فردي',ty)}${opt('عام',ty)}<td class="m4-l" ${L_()}>حالة الاجتماع</td>${opt('دوري',stt)}${opt('طارئ',stt)}</tr>
-    <tr><td class="m4-l" ${L_()}>موضوع الاجتماع</td><td colspan="5"><b>${esc(nnMtTitle(m))}</b> — الشبكة الوطنية، العام الأكاديمي ${esc(y)}</td></tr></tbody></table></div>`;
+    <tr><td class="m4-l" ${L_()}>موضوع الاجتماع</td><td colspan="5"><b>${esc(nnMtTitle(m))}</b> — نتائج الشبكة الوطنية</td></tr></tbody></table></div>`;
   const list=nnMeetings(), idx=list.findIndex(x=>x.id===m.id), prevM=idx>0?list[idx-1]:null;
   let h='', recs=[], agenda=[];
   const prevRecs=()=>{ if(!prevM) return []; const PE=nnMtGet(prevM.id); const gen=prevRecs0(); if(PE.recs!=null){ return String(PE.recs).split('\n').map(x=>x.trim()).filter(Boolean).map(t=>gen.find(g=>g.t===t)||{t}); } return gen; };
   const prevRecs0=()=>{ if(!prevM) return []; if(prevM.kind==='post'){ const PM=nnModel(prevM.k); return nnMtRecs(PM, nnReading(PM, nnPrevKey(prevM.k)?nnModel(nnPrevKey(prevM.k)):null, null)); }
-    const fc=nnForecast(prevM.k); return fc?nnMtPreRecs(fc):[]; };
+    const fc=nnForecast(prevM.k); return fc?nnMtPreRecs(fc, prevM.k):[]; };
   let FOLLOW=[];
   const followTbl=(items, M)=>{ const fl=nnMtFollow(items, M).map((r,i)=>{ const e=(E.follow||{})[i]||{}; return {...r, fst:e.st||'done', fnote:e.note!=null?e.note:r.note}; }); FOLLOW=fl;
     return fl.length ? T('<th>م</th><th class="l">التوصية</th><th>نُفّذت</th><th>لم تُنفّذ</th><th class="l">الملاحظات</th>', fl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.t)}</td><td>${r.fst==='done'?'✓':r.fst==='partial'?'جزئياً':''}</td><td>${r.fst==='not'?'✓':''}</td><td class="l">${esc(r.fnote)}</td></tr>`).join(''),'','dense') : '<p class="note">لا توجد توصيات سابقة مسجّلة في المنصة (أول اجتماع في العام).</p>'; };
@@ -6717,7 +6781,8 @@ function nnMeetingHtml(m){
   if(m.kind==='pre'){
     const fc=nnForecast(m.k); if(!fc) return '';
     const B=fc.B, bl=fc.base.rk==='final'?`النتائج النهائية ${fc.base.y}`:`${NN_RLABEL[fc.base.rk]} ${fc.base.y}`;
-    agenda=['متابعة توصيات الاجتماع السابق.',`قراءة نتائج ${bl} أساساً للاستعداد.`,`توقعات اللجنة لنتائج ${NN_RLABEL[m.k]}.`,'المواد والشعب والطلاب الأكثر عرضة لعدم تحقيق المستهدف.',`خطة الاستعداد لـ${NN_RLABEL[m.k]}.`,'ما يستجد من أعمال.'];
+    const XT=nnMtExtra(m, B, null, CTX);
+    agenda=['متابعة توصيات الاجتماع السابق.',`قراءة نتائج ${bl} أساساً للاستعداد.`,`توقعات اللجنة لنتائج ${NN_RLABEL[m.k]}.`,'المواد والشعب والطلاب الأكثر عرضة لعدم تحقيق المستهدف.',...XT.agenda,`خطة الاستعداد لـ${NN_RLABEL[m.k]}.`,'ما يستجد من أعمال.'];
     h+=BAR('متابعة توصيات الاجتماع السابق', followTbl(prevRecs(), null));
     const agenda0=agenda; if(E.agenda!=null) agenda=lines(E.agenda); h+=BAR('بنود الاجتمــاع', `<ol class="mt-ol">${agenda.map((x,i)=>`<li><b class="m4-n">${i+1}.</b> ${esc(x)}</li>`).join('')}</ol>`)+`<div class="m4-bar">ما تم مناقشته "التفاصيل والتعليمات"</div>`; var AG0=agenda0;
     const R0=nnReading(B,null,null);
@@ -6729,8 +6794,9 @@ function nnMeetingHtml(m){
     const multi=nnMulti(B), C=nnCatAgg(B.cats);
     h+=S2('المواد والشعب والطلاب الأكثر عرضة للخطر', (lowSec.length?T('<th>الشعبة</th><th class="l">المادة</th><th>التحصيل</th><th>النجاح</th><th class="l">المسؤول</th>', lowSec.map(s=>`<tr><td><b>${esc(s.cls)}</b></td><td class="l">${esc(s.l)}</td><td class="c-fail">${f(s.ach)}</td><td>${f(s.pass)}</td><td class="l">${esc(coordOf(s.l))}</td></tr>`).join(''),'','dense'):'<p class="note">لا توجد شعب دون المستهدف في الأساس.</p>')
       + `<ul class="ul">${C.n?`<li>${C.o['ضعيف']+C.o['ضعيف جداً']} نتيجة في مستويي «ضعيف» و«ضعيف جداً» تحتاج خططاً فردية.</li>`:''}${multi.length?`<li>${multi.length} طالباً متعثرون في مادتين فأكثر.</li>`:''}${B.absent.length?`<li>${B.absent.length} نتيجة لطلاب غائبين أو منقطعين تحتاج متابعة الحضور.</li>`:''}</ul>`);
-    recs=nnMtPreRecs(fc);
-    const plan=[...fc.subs.filter(s=>s.risk!=='منخفض').map(s=>[`مراجعات مركّزة وتدريب على نماذج الشبكة في ${s.l} (متوقع ${f(s.ach)})`, coordOf(s.l)+' ومعلمو المادة', `قبل ${NN_RLABEL[m.k]} بأسبوعين`]),
+    XT.items.forEach(([t,b])=>{ h+=S2(t,b); });
+    recs=nnMtPreRecs(fc, m.k);
+    const plan=[...XT.plan,...fc.subs.filter(s=>s.risk!=='منخفض').map(s=>[`مراجعات مركّزة وتدريب على نماذج الشبكة في ${s.l} (متوقع ${f(s.ach)})`, coordOf(s.l)+' ومعلمو المادة', `قبل ${NN_RLABEL[m.k]} بأسبوعين`]),
       ['حصص دعم للطلاب في مستويي «ضعيف» و«ضعيف جداً» بخطط فردية','منسقو المواد والمرشد الأكاديمي','أسبوعياً حتى موعد التقييم'],
       ['التواصل مع أولياء أمور الطلاب المتعثرين والغائبين','المرشد الأكاديمي وشؤون الطلاب','قبل التقييم'],
       ['مراجعة جاهزية الاختبارات وجداولها وتهيئة القاعات والأجهزة','النائب الأكاديمي ومنسق المشاريع الإلكترونية','قبل التقييم بأسبوع'],
@@ -6739,7 +6805,8 @@ function nnMeetingHtml(m){
   } else {
     const M=nnModel(m.k), pk=nnPrevKey(m.k), P=pk&&m.k!=='final'?nnModel(pk):null, py=nnPrevYear(m.k), PY=py?nnModel(m.k,py):null, F=nnReading(M,P,PY);
     const lbl=m.k==='final'?'النتائج النهائية للعام':NN_RLABEL[m.k];
-    agenda=['متابعة توصيات الاجتماع السابق.',`عرض نتائج ${lbl} (التقرير الكمي).`,'المقارنة بالتقرير السابق وبالعام الماضي.','مقارنة النتائج بتوقعات اللجنة.','التحليل الوصفي: نقاط القوة ونقاط الضعف والتحديات.','الشعب والطلاب ذوو الأولوية في المتابعة.','التوصيات وخطة التحسين وتوقعات التقرير التالي.'];
+    const XT=nnMtExtra(m, M, P, CTX);
+    agenda=['متابعة توصيات الاجتماع السابق.',`عرض نتائج ${lbl} (التقرير الكمي).`,'المقارنة بالتقرير السابق وبالعام الماضي.','مقارنة النتائج بتوقعات اللجنة.','التحليل الوصفي: نقاط القوة ونقاط الضعف والتحديات.','الشعب والطلاب ذوو الأولوية في المتابعة.',...XT.agenda,'التوصيات وخطة التحسين وتوقعات التقرير التالي.'];
     const fc=m.k!=='final'?nnForecast(m.k):null;
     h+=BAR('متابعة توصيات الاجتماع السابق', followTbl(prevRecs(), M));
     const agenda0=agenda; if(E.agenda!=null) agenda=lines(E.agenda); h+=BAR('بنود الاجتمــاع', `<ol class="mt-ol">${agenda.map((x,i)=>`<li><b class="m4-n">${i+1}.</b> ${esc(x)}</li>`).join('')}</ol>`)+`<div class="m4-bar">ما تم مناقشته "التفاصيل والتعليمات"</div>`; var AG0=agenda0;
@@ -6756,7 +6823,8 @@ function nnMeetingHtml(m){
     if(pri.length) h+=S2('التقرير الكمي (5): الشعب ذات الأولوية في المتابعة', T('<th>الشعبة</th><th class="l">المادة</th><th>التحصيل</th><th>النجاح</th><th>الفرق عن متوسط المادة</th>', pri.map(s=>{ const a=(M.subjects.find(x=>x.l===s.l)||{}).ach; return `<tr><td><b>${esc(s.cls)}</b></td><td class="l">${esc(s.l)}</td><td class="c-fail">${f(s.ach)}</td><td>${f(s.pass)}</td><td><bdi dir="ltr">${sg(a!=null?s.ach-a:null)}</bdi></td></tr>`; }).join(''),'','dense'));
     if(fc){ const hit=fc.subs.filter(e=>{ const s=sv(M,e.l); return s&&Math.abs(s.ach-e.ach)<=2; }).length; h+=S2('مقارنة النتائج بتوقعات اللجنة', `<p>${hit} من ${fc.subs.length} مواد جاءت نتيجتها ضمن ±2 نقطة من توقع اللجنة. ${fc.ach!=null&&M.sum?`التحصيل العام ${f(M.sum.ach)} مقابل توقع ${f(fc.ach)} (${M.sum.ach>=fc.ach?'أعلى':'أدنى'} بـ${r1(Math.abs(M.sum.ach-fc.ach))} نقطة).`:''}</p>`); }
     h+=S2('التحليل الوصفي للنتائج', `<div class="mt-2"><div><b>نقاط القوة (الإيجابيات)</b><ul class="ul">${F.pos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>نقاط الضعف والتحديات</b><ul class="ul">${F.neg.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`);
-    recs=nnMtRecs(M,F);
+    XT.items.forEach(([t,b])=>{ h+=S2(t,b); });
+    recs=[...nnMtRecs(M,F), ...XT.recs.map(t=>({t}))];
     const bad=subs.filter(s=>!(s.ach>=s.t.ach&&s.pass>=s.t.pass));
     const nk=NN_MORDER[NN_MORDER.indexOf(m.k)+1];
     const plan=[...bad.map(s=>[s.l, `خطة علاجية مركّزة ومراجعة نواتج التعلم ذات الأداء المنخفض`, coordOf(s.l)+' ومعلمو المادة', nk?`حتى ${NN_RLABEL[nk]}`:'بداية العام القادم', `تحصيل ${s.t.ach}% ونجاح ${s.t.pass}% فأكثر`]),
@@ -6807,9 +6875,10 @@ document.addEventListener('change', e=>{
   else if(t.matches('[data-mtab]')){ const i=+t.dataset.mtab; nnMtSet(id,o=>{ const a=new Set(o.absent||[]); t.checked?a.add(i):a.delete(i); o.absent=[...a]; }); hit=true; }
   if(hit){ save(); clearTimeout(window.__mtT); window.__mtT=setTimeout(()=>{ const y=window.scrollY; renderView(); window.scrollTo(0,y); },60); }
 });
-function nnMtPreRecs(fc){
+function nnMtPreRecs(fc, rk){
   const r=fc.subs.filter(s=>s.risk!=='منخفض').map(s=>({t:`رفع الاستعداد في ${s.l} لتحقيق تحصيل ${s.t.ach}% ونجاح ${s.t.pass}% (المتوقع ${r1(s.ach)}%).`, l:s.l, tach:s.t.ach, tpass:s.t.pass}));
-  r.push({t:'تنفيذ حصص الدعم والخطط الفردية للطلاب المتعثرين ومتابعة حضورهم.'});
+  if(rk && fc.B) nnMtExtra({kind:'pre',k:rk}, fc.B, null, {f:x=>x==null?'—':r1(x)+'%', T, esc, coordOf:l=>coordName(l)||'منسق المادة', sg:d=>d==null?'—':(d>0?'+':'')+r1(d)}).recs.forEach(t=>r.push({t}));
+  else r.push({t:'تنفيذ حصص الدعم والخطط الفردية للطلاب المتعثرين ومتابعة حضورهم.'});
   r.push({t:'تحليل النتائج فور صدورها في اجتماع ما بعد التقرير ومقارنتها بتوقعات اللجنة.'});
   return r;
 }
@@ -6825,9 +6894,9 @@ function pNNCommittee(){
 Object.assign(ACT,{
   nnmtreset(v,el){ if(el && el.dataset.confirm!=='1'){ el.dataset.confirm='1'; el.textContent='تأكيد استعادة المحتوى الافتراضي؟'; setTimeout(()=>{ if(el.isConnected){ el.dataset.confirm=''; el.textContent='استعادة المحتوى الافتراضي'; } },4000); return; } const c=YEARS[currentYear].cards; if(c.nnmt) delete c.nnmt[v]; save(); renderView(); },
   async nnmtword(){ if(role()!=='admin') return; const m=nnMeetings().find(x=>x.id===st.nnMt); if(!m) return; busy('جارٍ إنشاء ملف Word…'); await frame();
-    try{ const html=renderWith({page:'nncommittee'}, pNNCommittee), t=`محضر اجتماع لجنة التحصيل رقم ${m.no} - ${nnMtTitle(m)}`; window.__M4=1; try{ download(safeName(t)+` - ${currentYear}.docx`, await htmlToDocx(html, t)); } finally{ window.__M4=0; } if(typeof audit==='function') audit('تنزيل محضر لجنة التحصيل', t); }
+    try{ const html=renderWith({page:'nncommittee'}, pNNCommittee), t=`محضر اجتماع لجنة التحصيل رقم ${m.no} - ${nnMtTitle(m)}`; window.__M4=1; try{ download(safeName(nnMtShort(m))+'.docx', await htmlToDocx(html, t)); } finally{ window.__M4=0; } if(typeof audit==='function') audit('تنزيل محضر لجنة التحصيل', t); }
     catch(e){ console.error(e); alert('تعذّر إنشاء ملف Word: '+(e.message||e)); } finally{ busy(''); } },
-  async nnmtpdf(){ if(role()!=='admin') return; const m=nnMeetings().find(x=>x.id===st.nnMt); if(!m) return; if(!pdfReady()){ alert('مكتبات PDF لم تُحمَّل.'); return; } const html=renderWith({page:'nncommittee'}, pNNCommittee); window.__M4HF=await nnM4HF(190*MM); try{ await savePdf(safeName(`محضر اجتماع لجنة التحصيل رقم ${m.no} - ${nnMtTitle(m)}`)+` - ${currentYear}.pdf`, html); } finally{ window.__M4HF=null; } },
+  async nnmtpdf(){ if(role()!=='admin') return; const m=nnMeetings().find(x=>x.id===st.nnMt); if(!m) return; if(!pdfReady()){ alert('مكتبات PDF لم تُحمَّل.'); return; } const html=renderWith({page:'nncommittee'}, pNNCommittee); window.__M4HF=await nnM4HF(190*MM); try{ await savePdf(safeName(nnMtShort(m))+'.pdf', html); } finally{ window.__M4HF=null; } },
 });
 
 // تعبئة أعضاء لجنة التحصيل افتراضياً في الإعدادات وفي تقرير لجنة التحصيل
