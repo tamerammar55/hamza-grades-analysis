@@ -827,6 +827,16 @@ kbd{font:600 10.5px/1 var(--font);border:1px solid var(--line-2);border-bottom-w
 
 .qd .sig-img, td .sig-img{display:inline-block;height:36px;max-width:140px;margin:0 8px;vertical-align:middle}
 .sig .sig-img.tsig{height:48px}
+.tsig-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.tsig-tab{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.tsig-tab b{font-weight:700;margin-inline-start:4px}.tsig-tab.full b{color:var(--good,#1d7a4e)}.tsig-tab.none b{color:var(--bad,#b3322d)}
+.tsig-tab.on{background:var(--maroon,#7a1f2b);border-color:var(--maroon,#7a1f2b);color:#fff}.tsig-tab.on b{color:#f3d68a}
+.tsig-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.tsig-head h4{margin:0;font-size:15px}.tsig-head .sp{flex:1}
+.tsig-prev{height:42px;max-width:180px;object-fit:contain}
+.tsig-act{white-space:nowrap;width:1%}.tsig-act>*{display:inline-flex!important;align-items:center;width:auto!important;margin:0 3px!important}
+.tsig-head .btn{display:inline-flex;align-items:center;margin:0}
+.tsig-msg{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2)}
+.tsig-more{margin-top:14px}.tsig-more summary{cursor:pointer;font-weight:600;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -5524,23 +5534,71 @@ async function tsigUpload(files){
   }catch(e){ console.error(e); TSIG_MSG='تعذّرت قراءة الملف: '+(e.message||e); }
   finally{ busy(''); renderAll(); }
 }
+// ---------- لوحة التواقيع حسب القسم ----------
+// قائمة كل قسم: معلمو المادة في بيانات العام (قوائم الإسناد) + منسق القسم + معلمو الشبكة الوطنية إن لم توجد قوائم
+function tsigRoster(){
+  const by=new Map(); // مادة → Map(tkey → {name, coord})
+  const addP=(l,n,coord=false)=>{ if(!l||!n) return; const L=[...by.keys()].find(k=>sameSubject(k,l)||nnSameL(k,l))||l; const m=by.get(L)||new Map(); by.set(L,m); const k=tkeyOf(n)||sigNameKey(n); const o=m.get(k); if(o){ if(coord) o.coord=true; if(n.length>o.name.length && !o.fixed) o.name=n; } else m.set(k,{name:n, coord, fixed:false}); };
+  const d=D();
+  if(d&&d.teachersByPkg) Object.values(d.teachersByPkg).flat().forEach(t=>{ const L=t.subjectKey||t.subject; const m=by.get(L); const k=tkeyOf(t.name)||sigNameKey(t.name); if(m&&m.has(k)) return; addP(L,t.name); const mm=by.get([...by.keys()].find(x=>sameSubject(x,L))||L); if(mm&&mm.get(k)) mm.get(k).fixed=true; });
+  if(!by.size){ const R=nnRepRaw(); Object.values(R).forEach(r=>{ const T_=r.teacher&&(r.teacher.ex||r.teacher.all); if(T_) T_.teachers.forEach(t=>addP(nnCanonL(t.l),t.name)); }); }
+  Object.entries(SETTINGS.coordinators||{}).forEach(([l,c])=>{ if(c&&c.name) addP(l,c.name,true); });
+  return [...by.entries()].map(([l,m])=>({l, people:[...m.values()].sort((a,b)=>(b.coord-a.coord)||a.name.localeCompare(b.name,'ar'))})).sort((a,b)=>a.l.localeCompare(b.l,'ar'));
+}
+function tsigSetFor(name, sig){ const old=sigT(name); if(old) delete tsigs()[old]; tsigs()[sigIdOf(name)]={name, ...sig}; }
+async function tsigSaveAll(msg){ TSIG_MSG=msg; await save(); if(typeof cloudSaveSettings==='function') cloudSaveSettings(); renderAll(); }
+// ملف Word لقسم واحد: تُطابَق الأسماء مع معلمي القسم أولاً
+async function tsigUploadDept(files, l){
+  if(!isFull()) return; const dep=tsigRoster().find(x=>x.l===l); if(!dep) return;
+  busy('جارٍ قراءة ملف توقيعات القسم…'); let n=0; const un=[], other=[];
+  try{ const names=dep.people.map(p=>p.name), all=staffNames();
+    for(const f of files) for(const r of await tsigParseDocx(f)){ const m=tsigMatch(r.name, names);
+      if(m){ tsigSetFor(m,{src:r.src, ar:r.ar, from:r.from, word:r.name}); n++; }
+      else { const g=tsigMatch(r.name, all); tsigSetFor(g||r.name,{src:r.src, ar:r.ar, from:r.from, word:r.name}); (g?other:un).push(r.name); } }
+    if(typeof audit==='function') audit('استيراد تواقيع قسم', `${l}: ${n} توقيعاً`);
+    await tsigSaveAll(`قسم ${l}: طوبق ${n} توقيعاً مع معلمي القسم.${other.length?` ${other.length} أسماء من أقسام أخرى حُفظت لأقسامها: ${other.join('، ')}.`:''}${un.length?` لم يُعثر على هذه الأسماء في المنصة، وهي في «تواقيع غير مرتبطة» لربطها يدوياً: ${un.join('، ')}.`:''}`);
+  }catch(e){ console.error(e); TSIG_MSG='تعذّرت قراءة الملف: '+(e.message||e); renderAll(); } finally{ busy(''); }
+}
+async function tsigUploadOne(file, name){
+  if(!isFull()||!file) return; busy('جارٍ قراءة صورة التوقيع…');
+  try{ const sig=await tsigImgToPng(new Uint8Array(await file.arrayBuffer()), file.type||'image/png'); if(!sig) throw new Error('لم يُعثر على توقيع في الصورة');
+    tsigSetFor(name,{...sig, from:file.name}); if(typeof audit==='function') audit('تغيير توقيع', name); await tsigSaveAll(`تم حفظ توقيع ${name}.`);
+  }catch(e){ console.error(e); TSIG_MSG='تعذّرت قراءة الصورة: '+(e.message||e); renderAll(); } finally{ busy(''); }
+}
 function tsigPanel(){
   if(!isFull()) return '';
-  const TS=tsigs(), ids=Object.keys(TS).sort((a,b)=>TS[a].name.localeCompare(TS[b].name,'ar')), names=staffNames();
-  const rows=ids.map(id=>{ const t=TS[id]; return `<tr><td class="l"><b>${esc(t.name)}</b>${t.word&&t.word!==t.name?`<br><small class="c-mut">في الملف: ${esc(t.word)}</small>`:''}</td><td><img src="${t.src}" alt="" style="height:40px;max-width:170px;object-fit:contain"></td>
-    <td class="l"><select data-tsigname="${id}"><option value="">— تغيير الاسم —</option>${names.map(n=>`<option ${n===t.name?'selected':''}>${esc(n)}</option>`).join('')}</select></td><td><button class="btn sm danger" data-act="tsigdel" data-v="${id}">حذف</button></td></tr>`; }).join('');
+  const TS=tsigs(), deps=tsigRoster();
+  if(!deps.some(x=>x.l===st.tsigDept)) st.tsigDept=deps[0]&&deps[0].l;
+  const dep=deps.find(x=>x.l===st.tsigDept);
+  const used=new Set(); deps.forEach(d=>d.people.forEach(p=>{ const k=sigT(p.name); if(k) used.add(k); }));
+  const tabs=deps.map(d=>{ const h=d.people.filter(p=>sigT(p.name)).length; return `<button class="tsig-tab${d.l===st.tsigDept?' on':''}${h===d.people.length?' full':h?'':' none'}" data-act="tsigdept" data-v="${esc(d.l)}">${esc(d.l)} <b>${h}/${d.people.length}</b></button>`; }).join('');
+  const rows=dep?dep.people.map(p=>{ const k=sigT(p.name), t=k&&TS[k];
+    return `<tr><td class="l"><b>${esc(p.name)}</b>${p.coord?' <span class="tag mid">منسق القسم</span>':''}${t&&t.word&&sigNameKey(t.word)!==sigNameKey(p.name)?`<br><small class="c-mut">في الملف: ${esc(t.word)}</small>`:''}</td>
+      <td>${t?`<img src="${t.src}" alt="توقيع ${esc(p.name)}" class="tsig-prev">`:'<span class="c-fail">لا يوجد توقيع</span>'}</td>
+      <td class="tsig-act"><label class="btn sm">${t?'تغيير':'إضافة صورة'}<input type="file" accept="image/*" hidden data-tsigimg="${esc(p.name)}"></label>${t?`<button class="btn sm danger" data-act="tsigdel" data-v="${k}">حذف</button>`:''}</td></tr>`; }).join(''):'';
+  const orphan=Object.keys(TS).filter(k=>!used.has(k)).sort((a,b)=>TS[a].name.localeCompare(TS[b].name,'ar'));
+  const all=deps.flatMap(d=>d.people.map(p=>p.name)).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a.localeCompare(b,'ar'));
+  const orows=orphan.map(id=>{ const t=TS[id]; return `<tr><td class="l"><b>${esc(t.word||t.name)}</b>${t.from?`<br><small class="c-mut">${esc(t.from)}</small>`:''}</td><td><img src="${t.src}" alt="" class="tsig-prev"></td><td class="l"><select data-tsigname="${id}"><option value="">— ربط بمعلم —</option>${all.map(n=>`<option>${esc(n)}</option>`).join('')}</select></td><td><button class="btn sm danger" data-act="tsigdel" data-v="${id}">حذف</button></td></tr>`; }).join('');
+  const tot=deps.reduce((a,d)=>a+d.people.length,0), has=deps.reduce((a,d)=>a+d.people.filter(p=>sigT(p.name)).length,0);
   return `<div class="panel form" id="tsigs"><h3>تواقيع المعلمين والمنسقين</h3>
-    <p class="note" style="margin-top:0">ارفع ملف Word فيه جدول (الاسم | التوقيع) كما في كشف الحضور، ويمكن رفع أكثر من ملف. تُقرأ صورة توقيع كل اسم وتُطابَق مع أسماء المعلمين في المنصة، ثم تظهر التواقيع تلقائياً في خانات «المعلم» و«منسق القسم» في جميع التقارير والشهادات وملفات Word وPDF. توقيعا مدير المدرسة ونائب المدير للشؤون الأكاديمية ثابتان.</p>
-    <div class="range-form"><label class="btn pri">رفع ملف التواقيع (Word)<input type="file" accept=".docx" multiple hidden data-tsigup="1"></label>${ids.length?`<span class="note">${ids.length} توقيعاً محفوظاً</span>`:''}</div>
-    ${TSIG_MSG?`<div class="note" style="margin-top:8px">${esc(TSIG_MSG)}</div>`:''}
-    ${(()=>{ const d=D(); if(!d||!d.teachersByPkg) return ''; const ppl=[...new Set([...Object.values(d.teachersByPkg).flat().map(t=>t.name), ...Object.values(SETTINGS.coordinators||{}).map(c=>c&&c.name)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')); const miss=ppl.filter(n=>!sigT(n)); return `<p class="note" style="margin-top:8px">المعلمون والمنسقون في بيانات العام الحالي: <b>${ppl.length-miss.length}</b> لهم توقيع من ${ppl.length}.${miss.length?` بلا توقيع: ${miss.map(esc).join('، ')}.`:''}</p>`; })()}
-    ${rows?T('<th class="l">الاسم في المنصة</th><th>التوقيع</th><th class="l">تصحيح المطابقة</th><th></th>', rows,'','dense'):''}</div>`;
+    <p class="note" style="margin-top:0">اختر القسم، ثم ارفع ملف Word لتوقيعات القسم (جدول: الاسم | التوقيع)، أو أضف صورة توقيع لكل معلم. تظهر التواقيع تلقائياً في خانات «المعلم» و«منسق القسم» في جميع التقارير والشهادات وملفات Word وPDF. توقيعا مدير المدرسة ونائب المدير للشؤون الأكاديمية ثابتان.</p>
+    ${deps.length?`<p class="note">المكتمل: <b>${has}</b> من <b>${tot}</b> معلماً ومنسقاً في بيانات العام ${esc(currentYear)}.</p><div class="tsig-tabs">${tabs}</div>`:'<p class="note">لا توجد قوائم معلمين لهذا العام بعد؛ ارفع قوائم المعلمين من «الأعوام والملفات».</p>'}
+    ${TSIG_MSG?`<div class="note tsig-msg">${esc(TSIG_MSG)}</div>`:''}
+    ${dep?`<div class="tsig-head"><h4>قسم ${esc(dep.l)}</h4><span class="sp"></span><label class="btn pri">رفع ملف توقيعات القسم (Word)<input type="file" accept=".docx" multiple hidden data-tsigdept="${esc(dep.l)}"></label><button class="btn danger" data-act="tsigclear" data-v="${esc(dep.l)}">مسح توقيعات القسم</button></div>
+      ${T('<th class="l">المعلم</th><th>التوقيع</th><th></th>', rows,'','dense tsig-tbl')}`:''}
+    <details class="tsig-more"${orphan.length?' open':''}><summary>تواقيع غير مرتبطة بمعلم (${orphan.length}) · رفع ملف عام لكل الأقسام</summary>
+      <div class="range-form" style="margin:8px 0"><label class="btn">رفع ملف تواقيع عام (Word)<input type="file" accept=".docx" multiple hidden data-tsigup="1"></label></div>
+      ${orows?T('<th class="l">الاسم في الملف</th><th>التوقيع</th><th class="l">ربطه بمعلم</th><th></th>', orows,'','dense'):'<p class="note">لا توجد.</p>'}</details></div>`;
 }
 document.addEventListener('change', e=>{
   const u=e.target.closest('[data-tsigup]'); if(u){ const fs=[...u.files]; u.value=''; if(fs.length) tsigUpload(fs); return; }
-  const s=e.target.closest('[data-tsigname]'); if(s && s.value){ const T=tsigs(), old=T[s.dataset.tsigname]; if(!old) return; delete T[s.dataset.tsigname]; T[sigIdOf(s.value)]={...old, name:s.value}; save(); if(typeof cloudSaveSettings==='function') cloudSaveSettings(); renderAll(); }
+  const dd=e.target.closest('[data-tsigdept]'); if(dd){ const fs=[...dd.files]; dd.value=''; if(fs.length) tsigUploadDept(fs, dd.dataset.tsigdept); return; }
+  const im=e.target.closest('[data-tsigimg]'); if(im){ const f=im.files[0]; im.value=''; if(f) tsigUploadOne(f, im.dataset.tsigimg); return; }
+  const s=e.target.closest('[data-tsigname]'); if(s && s.value){ const T=tsigs(), old=T[s.dataset.tsigname]; if(!old) return; delete T[s.dataset.tsigname]; tsigSetFor(s.value,{...old, name:s.value}); save(); if(typeof cloudSaveSettings==='function') cloudSaveSettings(); renderAll(); }
 });
-if(typeof ACT!=='undefined') Object.assign(ACT,{ tsigdel(v,el){ if(el && el.dataset.confirm!=='1'){ el.dataset.confirm='1'; el.textContent='تأكيد؟'; setTimeout(()=>{ if(el.isConnected){ el.dataset.confirm=''; el.textContent='حذف'; } },3000); return; } delete tsigs()[v]; save(); if(typeof cloudSaveSettings==='function') cloudSaveSettings(); renderAll(); } });
+if(typeof ACT!=='undefined') Object.assign(ACT,{ tsigdept(v){ st.tsigDept=v; TSIG_MSG=null; renderAll(); },
+  tsigclear(v,el){ if(el && el.dataset.confirm!=='1'){ el.dataset.confirm='1'; el.textContent='تأكيد مسح توقيعات القسم؟'; setTimeout(()=>{ if(el.isConnected){ el.dataset.confirm=''; el.textContent='مسح توقيعات القسم'; } },4000); return; } const dep=tsigRoster().find(x=>x.l===v); if(!dep) return; let n=0; dep.people.forEach(p=>{ const k=sigT(p.name); if(k){ delete tsigs()[k]; n++; } }); if(typeof audit==='function') audit('مسح توقيعات قسم', `${v}: ${n}`); tsigSaveAll(`مُسحت ${n} توقيعات من قسم ${v}.`); },
+  tsigdel(v,el){ if(el && el.dataset.confirm!=='1'){ el.dataset.confirm='1'; el.textContent='تأكيد؟'; setTimeout(()=>{ if(el.isConnected){ el.dataset.confirm=''; el.textContent='حذف'; } },3000); return; } delete tsigs()[v]; save(); if(typeof cloudSaveSettings==='function') cloudSaveSettings(); renderAll(); } });
 // ===================================================================
 // الشبكة الوطنية: رفع تقارير الشبكة لكل تقرير وكل عام، وتقرير تحليلي احترافي
 // بالرسوم والقراءات والإحصاءات، وتقرير تكريم المتميزين بعد كل تقييم
