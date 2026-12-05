@@ -968,7 +968,7 @@ kbd{font:600 10.5px/1 var(--font);border:1px solid var(--line-2);border-bottom-w
 .js-info td{border:1px solid #d9cfc0;padding:6px 10px;text-align:right}
 .js-info td.js-l{background:#F3ECE0;font-weight:700;width:15%;white-space:nowrap}
 .js-dots{color:#8a7d70;line-height:2.1;margin:4px 0}
-.js-ok li::marker{color:#1d7a4e}.js-no li::marker{color:#b3322d}
+.js-ok,.js-no{list-style:none!important;padding-inline-start:6px!important}.js-ok .js-mk{color:#1d7a4e;margin-inline-end:6px}.js-no .js-mk{color:#b3322d;margin-inline-end:8px}
 .docx-pb{display:none}
 .js4 .js-hd{display:block;text-align:center;border-bottom:3px double #7A1F2B;padding:0 0 6px;margin:0 0 12px}
 .js4 .js-hd img{width:100%;max-width:760px;height:auto}
@@ -4295,7 +4295,7 @@ async function htmlToDocx(html, title){
       if(c.contains('m4-bar')){ body+=`<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="${usable}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${['top','left','bottom','right'].map(b=>`<w:${b} w:val="single" w:sz="6" w:color="8A1538"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${usable}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${wCell(W.p(W.run(cwTxt(el),{b:true,sz:26,color:'FFFFFF'}),{jc:'left',after:0,before:0,keep:true}),{w:usable,fill:'8A1538'})}</w:tr></w:tbl>`+W.p('',{after:40,keep:true}); return; }
       if(c.contains('js-t')){ const h1=el.querySelector('h1'), pp=el.querySelector('p'); body+=cwPara(cwTxt(h1),{b:true,sz:36,color:'7A1F2B',jc:'center',after:40})+(pp?cwPara(cwTxt(pp),{b:true,sz:26,color:'5A4A3E',jc:'center',after:160}):''); return; }
       if(c.contains('m4-dh')){ body+=cwPara(cwTxt(el),{b:true,sz:26,color:'17212E',keep:true,before:120,after:60}); return; }
-      if(el.tagName==='OL'||el.tagName==='UL'){ const ol=el.tagName==='OL', sub=!!el.closest('.m4-d'); [...el.children].forEach((li,i)=>{ const ok=el.classList.contains('js-ok'), no=el.classList.contains('js-no'); body+=W.p(W.run(ol?`${i+1}. `:ok?'✓  ':no?'!  ':(sub?'o  ':'•  '),{b:true,sz:24,color:ok?'1D7A4E':no?'B3322D':'8A1538'})+(()=>{ const t=cwTxt(li).replace(/^[0-9]+[.] */,''), b0=li.querySelector(':scope > b:not(.m4-n)'); const bt=b0&&t.startsWith(cwTxt(b0))?cwTxt(b0):''; return (bt?W.run(bt,{b:true,sz:24}):'')+W.run(t.slice(bt.length),{sz:24}); })(),{jc:'both',after:40,line:276}); }); return; }
+      if(el.tagName==='OL'||el.tagName==='UL'){ const ol=el.tagName==='OL', sub=!!el.closest('.m4-d'); [...el.children].forEach((li,i)=>{ const ok=el.classList.contains('js-ok'), no=el.classList.contains('js-no'); body+=W.p(W.run(ol?`${i+1}. `:ok?'✓  ':no?'!  ':(sub?'o  ':'•  '),{b:true,sz:24,color:ok?'1D7A4E':no?'B3322D':'8A1538'})+(()=>{ const t=cwTxt(li).replace(/^[0-9]+[.] */,'').replace(/^[✓!] */,''), b0=li.querySelector(':scope > b:not(.m4-n):not(.js-mk)'); const bt=b0&&t.startsWith(cwTxt(b0))?cwTxt(b0):''; return (bt?W.run(bt,{b:true,sz:24}):'')+W.run(t.slice(bt.length),{sz:24}); })(),{jc:'both',after:40,line:276}); }); return; }
     }
     if(c.contains('docx-pb')){ body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'; return; }
     if(c.contains('js-sheet') && el.previousElementSibling && !el.dataset.pb){ el.dataset.pb='1'; body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'; }
@@ -6958,8 +6958,8 @@ const NN_JS_FST = {done:'نُفّذ', partial:'نُفّذ جزئياً', not:'ل
 const nnJsKey = (rk, t) => `${rk}|${norm(t.name)}|${norm(nnCanonL(t.l))}`;
 const nnJsGet = (k, y=currentYear) => ((YEARS[y]&&YEARS[y].cards.nnjs)||{})[k]||{};
 const nnJsSet = (k, fn) => { const c=YEARS[currentYear].cards; c.nnjs=c.nnjs||{}; const o=c.nnjs[k]=c.nnjs[k]||{}; fn(o); };
-const nnJsHead = () => `<div class="m4-hd js-hd"><img src="${NN_JS_BANNER}" alt="وزارة التربية والتعليم والتعليم العالي — مدرسة حمزة بن عبد المطلب الإعدادية للبنين"></div>`;
-const nnJsFoot = () => `<div class="m4-ft js-ft"><div class="m4-fr"><b>الرؤية : متعلم ريادي لتنمية مستدامة</b><span>مدرسة حمزة بن عبد المطلب الإعدادية للبنين</span></div></div>`;
+const nnJsHead = () => `<div class="m4-hd js-hd" style="display:block;text-align:center;border-bottom:4px double #7A1F2B;padding:0 0 8px;margin:0 0 14px"><img style="width:74%;max-width:600px;height:auto;display:inline-block" src="${NN_JS_BANNER}" alt="وزارة التربية والتعليم والتعليم العالي — مدرسة حمزة بن عبد المطلب الإعدادية للبنين"></div>`;
+const nnJsFoot = () => `<div class="m4-ft js-ft" style="border-top:4px double #7A1F2B;padding-top:6px;margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;color:#7A1F2B;font-size:14px"><b style="font-size:16px">الرؤية : متعلم ريادي لتنمية مستدامة</b><span>مدرسة حمزة بن عبد المطلب الإعدادية للبنين</span></div></div>`;
 const nnJsCoord = l => coordName(l) || (role()==='coord' && me().s && sameSubject(me().s,l) ? me().n : '') || 'منسق المادة';
 const nnJsCan = () => ['admin','principal','vp','coord'].includes(role());
 
@@ -7097,7 +7097,7 @@ function nnJsHtml(S){
   if(!S.fail.length&&!S.edge.length&&!S.moved&&!nnJsStud(S.rk,S.t.l).length) b4='<p class="note">لم يُرفع ملف درجات الطلاب التفصيلية لهذا التقرير.</p>';
   h+=sec('الطلاب الذين يحتاجون متابعة', b4);
   // 5 قراءة أولية
-  h+=sec('قراءة أولية في النتائج', `<div class="sub-h">نقاط القوة</div><ul class="ul js-ok">${(S.read.good.length?S.read.good:['—']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="sub-h">نقاط تحتاج إلى نقاش</div><ul class="ul js-no">${(S.read.bad.length?S.read.bad:['—']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  h+=sec('قراءة أولية في النتائج', `<div class="sub-h">نقاط القوة</div><ul class="ul js-ok">${(S.read.good.length?S.read.good:['—']).map(x=>`<li><b class="js-mk">✓</b> ${esc(x)}</li>`).join('')}</ul><div class="sub-h">نقاط تحتاج إلى نقاش</div><ul class="ul js-no">${(S.read.bad.length?S.read.bad:['—']).map(x=>`<li><b class="js-mk">!</b> ${esc(x)}</li>`).join('')}</ul>`);
   // 6 متابعة الجلسة السابقة
   if(S.pk){ const F=E.follow||{};
     h+=sec(`متابعة إجراءات الجلسة السابقة (${NN_RLABEL[S.pk]})`, S.prevActs&&S.prevActs.length ? T('<th>م</th><th class="l">الإجراء</th><th>الحالة</th><th class="l">الملاحظات</th>', S.prevActs.map((x,i)=>{ const st_=(F[i]&&F[i].st)||'done'; return `<tr><td>${i+1}</td><td class="l">${esc(x.a)}</td><td class="${st_==='done'?'c-exc':st_==='not'?'c-fail':''}"><b>${NN_JS_FST[st_]}</b></td><td class="l">${esc((F[i]&&F[i].note)||'')}</td></tr>`; }).join(''),'','dense')
@@ -7112,7 +7112,7 @@ function nnJsHtml(S){
   const acts=nnJsActsOf(E, ()=>S.acts0);
   h+=sec('الإجراءات المتفق عليها', T('<th>م</th><th class="l">الإجراء</th><th>المسؤول</th><th>موعد التنفيذ</th><th class="l">مؤشر المتابعة</th>', acts.map((x,i)=>`<tr><td>${i+1}</td><td class="l">${esc(x.a)}</td><td>${esc(x.who)}</td><td>${esc(x.when)}</td><td class="l">${esc(x.ind)}</td></tr>`).join(''),'','dense'));
   const sc=(lab,n)=>{ const k=n&&n!=='منسق المادة'?sigFor(lab,n):null; return k?sigImgH(k):'<span class="c-mut">............................</span>'; };
-  const sigs=`<div class="keep js-sig">${T('<th>المعلم</th><th>منسق المادة</th>', `<tr><td><b>${esc(S.t.name)}</b></td><td><b>${esc(coord)}</b></td></tr><tr><td>التوقيع: ${sc('المعلم',S.t.name)}</td><td>التوقيع: ${sc('منسق المادة',coord)}</td></tr>`,'','js-sigt')}</div>`;
+  const sigs=`<div class="keep js-sig" style="margin-top:22px">${T('<th>المعلم</th><th>منسق المادة</th>', `<tr><td><b>${esc(S.t.name)}</b></td><td><b>${esc(coord)}</b></td></tr><tr><td>التوقيع: ${sc('المعلم',S.t.name)}</td><td>التوقيع: ${sc('منسق المادة',coord)}</td></tr>`,'','js-sigt')}</div>`;
   return `<div class="m4 js4">${head}${info}${h}${sigs}${nnJsFoot()}</div>`;
 }
 
