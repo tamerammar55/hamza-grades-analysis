@@ -3348,7 +3348,7 @@ function committeeHead(title, sub, pk){
 }
 function committeeFoot(){
   const members = String(SETTINGS.committee||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{ const [n,r]=x.split(/\s*[—–-]\s*/); return {n, r:r||'عضو'}; });
-  const memT = members.length ? T('<th>م</th><th class="l">الاسم</th><th class="l">الصفة</th><th>التوقيع</th>', members.map((m,i)=>`<tr><td>${i+1}</td><td class="l">${esc(m.n)}</td><td class="l">${esc(m.r)}</td><td style="min-width:140px">${sigImgH(sigT(m.n))}</td></tr>`).join(''))
+  const memT = members.length ? T('<th>م</th><th class="l">الاسم</th><th class="l">الصفة</th><th>التوقيع</th>', members.map((m,i)=>`<tr><td>${i+1}</td><td class="l">${esc(m.n)}</td><td class="l">${esc(m.r)}</td><td style="min-width:140px">${(k=>k?sigImgH(k):'')(sigFor(m.r,m.n))}</td></tr>`).join(''))
     : '<p class="note noprint">أضف أسماء أعضاء اللجنة من صفحة "الإعدادات والأهداف" لتظهر هنا للتوقيع.</p>';
   return `<div class="keep">${sec('أعضاء لجنة التحصيل الأكاديمي', memT)}
   <div class="sig two"><div>${esc(SETTINGS.deputy)}<br>النائب الأكاديمي${sigImgH('dep')}</div><div>اعتماد مدير المدرسة<br>${esc(SETTINGS.principal)}${sigImgH('pri')}</div></div></div>`;
