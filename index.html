@@ -6961,6 +6961,8 @@ const nnJsSet = (k, fn) => { const c=YEARS[currentYear].cards; c.nnjs=c.nnjs||{}
 const nnJsHead = () => `<div class="m4-hd js-hd" style="display:block;text-align:center;border-bottom:4px double #7A1F2B;padding:0 0 8px;margin:0 0 14px"><img style="width:74%;max-width:600px;height:auto;display:inline-block" src="${NN_JS_BANNER}" alt="وزارة التربية والتعليم والتعليم العالي — مدرسة حمزة بن عبد المطلب الإعدادية للبنين"></div>`;
 const nnJsFoot = () => `<div class="m4-ft js-ft" style="border-top:4px double #7A1F2B;padding-top:6px;margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;color:#7A1F2B;font-size:14px"><b style="font-size:16px">الرؤية : متعلم ريادي لتنمية مستدامة</b><span>مدرسة حمزة بن عبد المطلب الإعدادية للبنين</span></div></div>`;
 const nnJsCoord = l => coordName(l) || (role()==='coord' && me().s && sameSubject(me().s,l) ? me().n : '') || 'منسق المادة';
+const NN_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const nnJsDateAr = d => { const [y,m,dd]=String(d||'').split('-'); return y&&m&&dd?`${+dd} ${NN_MON[+m-1]} ${y}`:''; };
 const nnJsCan = () => ['admin','principal','vp','coord'].includes(role());
 
 // معلمو التقرير (مجمّعون بالاسم والمادة؛ المعلم قد يظهر لأكثر من صف)
@@ -7067,7 +7069,7 @@ function nnJsHtml(S){
   const info=`<div class="tw"><table class="t js-info"><tbody>
     <tr><td class="js-l" data-fill="F3ECE0">اسم المعلم</td><td><b>${esc(S.t.name)}</b></td><td class="js-l" data-fill="F3ECE0">الشعب</td><td><bdi>${S.t.secs.map(s=>s.cls).join('، ')}</bdi></td></tr>
     <tr><td class="js-l" data-fill="F3ECE0">تاريخ الجلسة</td><td>${E.date?`<span dir="ltr" style="display:inline-block">${esc(nnMtDate(E.date))}</span> (${esc(nnMtDay(E.date))})`:'&nbsp;'}</td><td class="js-l" data-fill="F3ECE0">الوقت / المكان</td><td>${esc([E.time,E.place||`قسم ${nnCanonL(S.t.l)}`].filter(Boolean).join(' — '))}</td></tr>
-    <tr><td class="js-l" data-fill="F3ECE0">منسق المادة</td><td>${esc(coord)}</td><td class="js-l" data-fill="F3ECE0">الجلسة السابقة</td><td>${S.pk?`${esc(NN_RLABEL[S.pk])}${S.prevDate?` — <span dir="ltr" style="display:inline-block">${esc(nnMtDate(S.prevDate))}</span>`:''}`:'— (أول تقرير في العام)'}</td></tr></tbody></table></div>`;
+    <tr><td class="js-l" data-fill="F3ECE0">منسق المادة</td><td>${esc(coord)}</td><td class="js-l" data-fill="F3ECE0">الجلسة السابقة</td><td>${S.pk?(S.prevDate?`${esc(NN_RLABEL[S.pk])} — ${esc(nnJsDateAr(S.prevDate))}`:esc(NN_RLABEL[S.pk])):'— (أول تقرير في العام)'}</td></tr></tbody></table></div>`;
   let h='';
   // 1 مؤشرات المعلم
   h+=sec('مؤشرات المعلم', T(`<th>الطلاب</th><th>نسبة التحصيل</th><th>نسبة النجاح</th>${catH}<th>مقابل متوسط المادة</th><th>الترتيب في القسم</th>${S.vaMain?`<th>القيمة المضافة<br><small>${NN_PLABEL[S.vaMain]}</small></th>`:''}`,
