@@ -2891,15 +2891,15 @@ function colChart(cats, series, opt={}){
   const lo = opt.lo ?? (unit==='%' ? floorOf([...vals, ...(Array.isArray(opt.target)?opt.target:opt.target!=null?[opt.target]:[])]) : 0);
   const hi = opt.hi ?? (unit==='%' ? 100 : Math.max(1,...vals)*1.12);
   const W=opt.W||720, H=opt.H||270, pr=40, pl=12, pt=22;
-  const cw=(W-pl-pr)/cats.length, maxChars=Math.max(4, Math.floor(cw/6.6));
-  const lines=cats.map(c=>wrapLabel(c,maxChars)), pb=16+Math.max(...lines.map(l=>l.length))*13;
+  const cw=(W-pl-pr)/cats.length, maxChars=Math.max(4, Math.floor(cw/7.6)), rot=cw<40;
+  const lines=cats.map(c=>wrapLabel(c,maxChars)), pb=rot?22+Math.min(64,Math.max(...cats.map(c=>String(c).length))*6.2):16+Math.max(...lines.map(l=>l.length))*13;
   const ih=H-pt-pb, y=v=>pt+ih-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*ih;
   const n=series.length, gw=cw*(n>1?0.82:0.56), bw=Math.min(46, gw/n), gap=n>1?Math.min(2,bw*.12):0;
   const step = unit==='%' ? ((hi-lo)>50?25:(hi-lo)>20?10:5) : niceStep((hi-lo)/4);
   let g='';
   for(let t=lo; t<=hi+1e-9; t+=step) g+=`<line class="g" x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}"/><text x="${W-pr+6}" y="${y(t)+4}" text-anchor="start">${r1(t)}${unit==='%'?'':''}</text>`;
   g+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${y(lo)}" y2="${y(lo)}"/>`;
-  const showVals = opt.labels!==false && bw>=13;
+  const showVals = opt.labels!==false && bw>=9;
   const fs = bw>=26?11:bw>=18?10:9;
   let bars='';
   cats.forEach((c,i)=>{
@@ -2909,9 +2909,9 @@ function colChart(cats, series, opt={}){
       const x=x0-(j+1)*bw+gap/2, yy=y(v), h=Math.max(1,y(lo)-yy);
       const col=typeof s.color==='function'?s.color(v,i):s.color;
       bars+=`<rect class="tp" data-tip="${esc(c)}${n>1?' — '+esc(s.name):''}: ${unit==='%'?r1(v)+'%':r0(v)}${opt.tipExtra?esc(opt.tipExtra(i,j)):''}" x="${x}" y="${yy}" width="${bw-gap}" height="${h}" rx="2" fill="${col}"/>`;
-      if(showVals) bars+=`<text class="vt" x="${x+(bw-gap)/2}" y="${yy-4}" text-anchor="middle" style="font-size:${fs}px">${unit==='%'?r1(v):r0(v)}</text>`;
+      if(showVals){ const tv=unit==='%'?r1(v):r0(v); if(bw>=20) bars+=`<text class="vt" x="${x+(bw-gap)/2}" y="${yy-4}" text-anchor="middle" style="font-size:${fs}px">${tv}</text>`; else if(h>=30){ const tx=x+(bw-gap)/2+3.2, ty=yy+4; bars+=`<text class="iv" x="${tx}" y="${ty}" text-anchor="end" transform="rotate(-90 ${tx} ${ty})" style="font-size:9px">${tv}</text>`; } }
     });
-    bars+=svgText(cx, H-pb+16, lines[i], cw<34?'cl sm':'cl');
+    bars+= rot ? `<text class="cl sm" x="${cx+3}" y="${H-pb+12}" text-anchor="end" transform="rotate(-50 ${cx+3} ${H-pb+12})">${esc(c)}</text>` : svgText(cx, H-pb+16, lines[i], 'cl');
   });
   let tg='';
   if(Array.isArray(opt.target)) cats.forEach((c,i)=>{ const t=opt.target[i]; if(t==null) return; const cx=W-pr-(i+0.5)*cw; tg+=`<line class="tg" x1="${cx-gw/2-3}" x2="${cx+gw/2+3}" y1="${y(t)}" y2="${y(t)}"/>`; });
@@ -2925,19 +2925,19 @@ function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(Math.max(x,1e-9)
 function tierCols(cats, rows, opt={}){
   if(!rows.some(r=>r && (r.exc+r.mid+r.weak+r.fail))) return '<p class="note">لا توجد بيانات.</p>';
   const W=opt.W||720, H=opt.H||250, pr=40, pl=12, pt=14;
-  const cw=(W-pl-pr)/cats.length, maxChars=Math.max(4,Math.floor(cw/6.6)), lines=cats.map(c=>wrapLabel(c,maxChars)), pb=16+Math.max(...lines.map(l=>l.length))*13;
+  const cw=(W-pl-pr)/cats.length, maxChars=Math.max(4,Math.floor(cw/7.6)), rot=cw<40, lines=cats.map(c=>wrapLabel(c,maxChars)), pb=rot?22+Math.min(64,Math.max(...cats.map(c=>String(c).length))*6.2):16+Math.max(...lines.map(l=>l.length))*13;
   const ih=H-pt-pb, bw=Math.min(64, cw*0.6);
   let g=''; for(let t=0;t<=100;t+=25){ const yy=pt+ih-t/100*ih; g+=`<line class="g" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text x="${W-pr+6}" y="${yy+4}" text-anchor="start">${t}%</text>`; }
   let b='';
   cats.forEach((c,i)=>{
-    const r=rows[i]; const cx=W-pr-(i+0.5)*cw; b+=svgText(cx,H-pb+16,lines[i],cw<34?'cl sm':'cl');
+    const r=rows[i]; const cx=W-pr-(i+0.5)*cw; b+= rot ? `<text class="cl sm" x="${cx+3}" y="${H-pb+12}" text-anchor="end" transform="rotate(-50 ${cx+3} ${H-pb+12})">${esc(c)}</text>` : svgText(cx,H-pb+16,lines[i],'cl');
     if(!r) return; const tot=r.exc+r.mid+r.weak+r.fail; if(!tot) return;
     let acc=0;
     for(const k of ['fail','weak','mid','exc']){
       const v=r[k]/tot*100; if(!v) continue;
       const y1=pt+ih-(acc+v)/100*ih, h=v/100*ih;
       b+=`<rect class="tp" data-tip="${esc(c)} — ${TIER_TIP[k]}: ${r[k]} (${r1(v)}%)" x="${cx-bw/2}" y="${y1}" width="${bw}" height="${h}" fill="${TIER_COLORS[k]}"/>`;
-      if(h>=13 && bw>=24) b+=`<text class="iv" x="${cx}" y="${y1+h/2+4}" text-anchor="middle">${r1(v)}%</text>`;
+      if(h>=14 && bw>=30) b+=`<text class="iv" x="${cx}" y="${y1+h/2+4}" text-anchor="middle" style="font-size:${bw>=48?10.5:9}px">${r1(v)}%</text>`;
       acc+=v;
     }
   });
@@ -3095,13 +3095,13 @@ async function htmlToPdf(html, onSheet){
       const pw=wide?297:210, ph=wide?210:297, mx=wide?7:10, my=wide?7:10;
       const HF=window.__M4HF, hT=HF?HF.hd.h+3:0, hB=HF?HF.ft.h+3:0;
       const cwMm=pw-2*mx, chMm=ph-2*my-hT-hB;
-      sh.style.width=(cwMm*MM)+'px';
+      const PK=1.34; sh.style.width=(cwMm*MM*PK)+'px';
       await frame();
-      const scale=1.5;
+      const scale=1.6;
       const canvas=await html2canvas(sh,{scale, backgroundColor:'#ffffff', logging:false, useCORS:true});
       const H=sh.getBoundingClientRect().height;
       const {pts, forced}=breakPoints(sh);
-      const pageH=chMm*MM;
+      const pageH=chMm*MM*PK;
       let y=0, carryHead=null;
       while(y < H-1){
         const headH = carryHead ? (carryHead.bottom-carryHead.top) : 0;
@@ -3119,7 +3119,7 @@ async function htmlToPdf(html, onSheet){
         ctx.drawImage(canvas, 0, y*scale, canvas.width, sliceH*scale, 0, headH*scale, canvas.width, sliceH*scale);
         if(!first) pdf.addPage('a4', wide?'l':'p');
         first=false;
-        pdf.addImage(pc.toDataURL('image/jpeg',0.8),'JPEG', mx, my+hT, cwMm, totalH/MM, undefined, 'FAST');
+        pdf.addImage(pc.toDataURL('image/jpeg',0.85),'JPEG', mx, my+hT, cwMm, totalH/(MM*PK), undefined, 'FAST');
         if(HF){ pdf.addImage(HF.hd.src,'PNG',mx,my,cwMm,HF.hd.h,undefined,'FAST'); pdf.addImage(HF.ft.src,'PNG',mx,ph-my-HF.ft.h,cwMm,HF.ft.h,undefined,'FAST'); }
         // هل انقطع جدول؟ نكرر رأسه في الصفحة التالية
         const bp=pts.find(p=>Math.abs(p.y-end)<0.5 && p.table);
@@ -4217,7 +4217,7 @@ const cwNum = t => /^[\s\d.,%+\-–−\/():]+$/.test(t) && /\d/.test(t);
 // فقرة من نص قد يحتوي أسطراً متعددة
 function cwPara(text, o={}){
   const lines=String(text).split('\n').filter(x=>x!=='');
-  const runs=lines.map((l,i)=>(i?'<w:r><w:br/></w:r>':'')+W.run(l,{b:o.b, sz:o.sz||24, color:o.color, ltr:o.ltr??cwNum(l)})).join('');
+  const runs=lines.map((l,i)=>(i?'<w:r><w:br/></w:r>':'')+W.run(l,{b:o.b, sz:o.sz||22, color:o.color, ltr:o.ltr??cwNum(l)})).join('');
   return W.p(runs||W.run(''),{jc:o.jc||'left', after:o.after??60, before:o.before, keep:o.keep, line:o.line});
 }
 function cwToneOf(el){ for(const k of Object.keys(CW.tone)) if(el.classList.contains(k) || el.querySelector('.'+k)) return CW.tone[k];
@@ -4234,7 +4234,7 @@ function cwTable(tbl, usable){
   { const MIN=Math.min(900, Math.floor(tblW/grid.length)); let need=0; grid=grid.map(w=>{ if(w<MIN){ need+=MIN-w; return MIN; } return w; });
     const wide=grid.map((w,i)=>[w,i]).filter(([w])=>w>MIN); const room=wide.reduce((a,[w])=>a+(w-MIN),0);
     if(need && room) wide.forEach(([w,i])=>{ grid[i]=Math.round(w-(w-MIN)/room*Math.min(need,room)); }); }
-  const small = ws.length>9 ? 18 : ws.length>6 ? 20 : 22;
+  const small = ws.length>9 ? 16 : ws.length>6 ? 18 : 20;
   const tr=rows.map(r=>{
     const isHead=r.parentElement.tagName==='THEAD', isFoot=r.parentElement.classList.contains('ft'), grp=r.classList.contains('grp-row');
     let ci=0;
@@ -4282,7 +4282,8 @@ async function htmlToDocx(html, title){
     const cv=await html2canvas(el,{scale:2, backgroundColor:'#ffffff', logging:false});
     const blob=await new Promise(res=>cv.toBlob(res,'image/png')); const bytes=new Uint8Array(await blob.arrayBuffer());
     imgs.push(bytes); const id=imgs.length;
-    const cx=Math.round(Math.min(EMU, Math.max(EMU*(el.classList.contains('legend')?0.5:0.78), EMU*r.width/sheetW))), cy=Math.round(cx*r.height/r.width);
+    let cx=Math.round(Math.min(EMU*0.88, Math.max(EMU*(el.classList.contains('legend')?0.45:0.7), EMU*r.width/sheetW))), cy=Math.round(cx*r.height/r.width);
+    const cyMax=EMU*0.46; if(cy>cyMax){ cx=Math.round(cx*cyMax/cy); cy=Math.round(cyMax); }
     return cwImage('rIdI'+id, 100+id, cx, cy);
   };
   const walk=async el=>{
@@ -4310,11 +4311,11 @@ async function htmlToDocx(html, title){
     }
     if(c.contains('to')){ const s=[...el.children].map(cwTxt); body+=W.p(W.run(s[0]+' ',{sz:24,color:CW.muted})+W.run(`${s[1]} (${s[2]})`,{b:true,sz:24})+W.run('  —  ',{sz:24})+W.run(`${s[3]} (${s[4]})`,{b:true,sz:24}),{jc:'left',after:100}); return; }
     if(el.tagName==='H2'){ const no=el.querySelector('.no'), hint=el.querySelector('.hint'); let t=cwTxt(el); if(no) t=t.replace(cwTxt(no),'').trim(); if(hint) t=t.replace(cwTxt(hint),'').trim();
-      body+=W.p((no?W.run(cwTxt(no)+'. ',{b:true,sz:30,color:CW.navy,ltr:false}):'')+W.run(t,{b:true,sz:30,color:CW.navy}),{jc:'left',before:240,after:100,keep:true}); return; }
-    if(c.contains('sub-h')){ body+=cwPara(cwTxt(el),{b:true,sz:25,color:CW.navy,keep:true,before:100}); return; }
+      body+=W.p((no?W.run(cwTxt(no)+'. ',{b:true,sz:28,color:CW.navy,ltr:false}):'')+W.run(t,{b:true,sz:28,color:CW.navy}),{jc:'left',before:220,after:80,keep:true}); return; }
+    if(c.contains('sub-h')){ body+=cwPara(cwTxt(el),{b:true,sz:23,color:CW.navy,keep:true,before:100}); return; }
     if(c.contains('kpis')){ body+=cwKpis(el, usable); return; }
     if(el.tagName==='TABLE'){ body+=cwTable(el, usable); return; }
-    if(c.contains('nb')){ const ol=el.querySelector('.nb-print'); const li=ol?[...ol.querySelectorAll('li')].map(cwTxt):[]; li.forEach((t,i)=>{ body+=W.p(W.run(`${i+1}. `,{b:true,sz:24,color:CW.navy,ltr:false})+W.run(t,{sz:24}),{jc:'both',after:50,line:276}); }); return; }
+    if(c.contains('nb')){ const ol=el.querySelector('.nb-print'); const li=ol?[...ol.querySelectorAll('li')].map(cwTxt):[]; li.forEach((t,i)=>{ body+=W.p(W.run(`${i+1}. `,{b:true,sz:22,color:CW.navy,ltr:false})+W.run(t,{sz:22}),{jc:'both',after:50,line:276}); }); return; }
     if(c.contains('sig')){ const ds=[...el.children]; body+=W.p('',{after:200});
       body+=`<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="${usable}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ds.map(()=>`<w:gridCol w:w="${Math.floor(usable/ds.length)}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${ds.map(d=>{ const im=d.querySelector('img.sig-img'); return wCell(cwPara(cwTxt(d),{jc:'center',sz:24,after:0})+(im?wSigP(im.dataset.k, im.dataset.k==='pri'?1100:1700):''),{w:Math.floor(usable/ds.length)}); }).join('')}</w:tr></w:tbl>`; return; }
     if(c.contains('chart-row')){ for(const ch of el.children){ if(ch.querySelector('table')||ch.tagName==='TABLE') await walk(ch); else body+=await snap(ch); } return; }
