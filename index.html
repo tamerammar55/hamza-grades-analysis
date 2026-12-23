@@ -7287,8 +7287,31 @@ const CERT_TOP={cls:3, grade:10, school:10};
 const CERT_TIERS=[['ممتاز',90,'#1d7a4e'],['جيد جداً',80,'#2a5d8f'],['جيد',70,'#6a8fb3'],['مقبول',60,'#c9a13b'],['ضعيف',50,'#c2671b'],['راسب',0,'#b3322d']];
 const certTier = p => (CERT_TIERS.find(t=>p>=t[1])||CERT_TIERS[5])[0];
 
-function certCell(s,l,P){ const R=s.subj[l]; if(!R||!R.comps||!(P.key in R.comps)) return null; const c=R.comps[P.key];
-  if(c && 'v' in c && c.v!=null && isFinite(c.v)) { const pct=c.v/P.max*100; return {v:c.v, pct, pass:pct>=PASS}; }
+// قيمة مكوّن مخزَّن: رقم، أو حالة (معذور/غائب)، أو لا شيء
+function certComp(R,k){ const c=R.comps[k]; if(!c) return null; if('v' in c && c.v!=null && isFinite(c.v)) return {v:c.v}; if(c.status) return {status:c.status}; return null; }
+const certCeil = x => Math.ceil(x*2-1e-9)/2;
+// درجة الشهادة محسوبة من المكوّنات عند غياب عمودها (ملفات رُفعت قبل قراءة أعمدة الشهادة)
+// منتصف الفصل (15) = التقييم الرئيسي (30) ÷ 2
+// الفصل الأول (40) = منتصف الأول + (0.1×النشاط + 0.4×التقييم الرئيسي) مقرّبة لأعلى نصف درجة
+// الفصل الثاني (60) = منتصف الثاني + (0.1×النشاط + 0.8×التقييم الرئيسي) مقرّبة لأعلى نصف درجة
+function certDerive(R,key){
+  const pick=(...ks)=>{ for(const k of ks){ const c=certComp(R,k); if(c) return c; } return null; };
+  const mid=x=>{ const m=pick(x); if(m) return m; const a=pick('main_'+(x==='mid1'?'m1':'m2')); return a&&a.v!=null?{v:a.v/2}:a; };
+  if(key==='mid1'||key==='mid2') return mid(key);
+  if(key==='sem1'||key==='sem2'){ const t=key==='sem1'?'t1':'t2', w=key==='sem1'?[0.1,0.4]:[0.1,0.8];
+    const mn=pick('main_'+t,'theo_'+t); if(!mn) return null; const md=mid(key==='sem1'?'mid1':'mid2'), ac=pick('act_'+t);
+    const st_=[mn,md,ac].find(c=>c&&c.status); if(st_) return {status:st_.status};
+    if(!md) return null;
+    return {v: md.v + certCeil((ac?ac.v:50)*w[0] + mn.v*w[1]), derived:true}; }
+  return null;
+}
+function certDerNote(M){ const n=M.rows.reduce((a,r)=>a+Object.values(r.cells).filter(c=>c&&c.derived).length,0); if(!n) return '';
+  const P=M.P; const how=P.key==='sem1'?'الفصل الأول (40) = منتصف الفصل الأول (15) + نهاية الفصل الأول (25: النشاط من 50 يُحوَّل إلى 5 والتقييم الرئيسي من 50 يُحوَّل إلى 20)':P.key==='sem2'?'الفصل الثاني (60) = منتصف الفصل الثاني (15) + نهاية الفصل الثاني (45: النشاط من 50 يُحوَّل إلى 5 والتقييم الرئيسي من 50 يُحوَّل إلى 40)':'منتصف الفصل (15) = التقييم الرئيسي (30) ÷ 2';
+  return `<p class="note">ملاحظة: ${n} درجة محسوبة من مكوّنات التقييم (${how})، لأن عمود درجة الشهادة لم يُخزَّن عند رفع الملف. الفرق عن الدرجة الرسمية نصف درجة على الأكثر؛ للدقة الكاملة أعد رفع ملف الرصد.</p>`; }
+function certCell(s,l,P){ const R=s.subj[l]; if(!R||!R.comps) return null;
+  let c = P.key in R.comps ? certComp(R,P.key) : null, der=false;
+  if(!(P.key in R.comps) || (c==null && R.comps[P.key]==null)){ const x=certDerive(R,P.key); if(x){ c=x; der=!!x.derived||!(P.key in R.comps); } else if(!(P.key in R.comps)) return null; }
+  if(c && c.v!=null) { const pct=c.v/P.max*100; return {v:c.v, pct, pass:pct>=PASS, derived:der}; }
   if(c && c.status) return {special:c.status}; return {missing:true}; }
 function certAvail(d){ return CERT_P.filter(P=>d.students.some(s=>d.subjects.some(l=>{ const c=certCell(s,l,P); return c&&c.v!=null; }))); }
 const certFmt = v => v==null?'—':(Math.round(v*100)/100).toString();
@@ -7430,7 +7453,7 @@ function pCert(){
       rr.map((r,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(r.s.name)}</td>${ls.map(l=>{ const c=r.cells[l]; return `<td class="${c&&c.v!=null&&!c.pass?'c-fail':''}">${!c?'—':c.special?`<small>${esc(c.special)}</small>`:c.missing?'<small class="c-mut">غير مرصود</small>':certFmt(c.v)}</td>`; }).join('')}<td><b>${certFmt(r.total)}</b></td><td class="${toneCls(r.pct)}"><b>${f(r.pct)}</b></td><td>${r.eligible?`<b>${(rk.find(x=>x.s===r.s)||{}).rank}</b>`:'<small class="c-mut">—</small>'}</td></tr>`).join(''),'','dense')
       +'<p class="note">الترتيب للناجحين في جميع المواد المرصودة كل درجاتهم، والمتساوون في المجموع يتقاسمون المركز.</p>'); }
   else h+='<p class="note noprint">لعرض كشف درجات شعبة بعينها، اختر الشعبة من الشريط العلوي.</p>';
-  return `<div class="sheet">${RH('تحليل درجات الشهادة', `${P.label} — الدرجة من ${P.max} كما تظهر في شهادة الطالب`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'cert')}${h}${certSigs()}</div>`;
+  return `<div class="sheet">${RH('تحليل درجات الشهادة', `${P.label} — الدرجة من ${P.max} كما تظهر في شهادة الطالب`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'cert')}${certDerNote(M)}${h}${certSigs()}</div>`;
 }
 
 // ---------- أوائل الشعب والصفوف والمدرسة ----------
@@ -7449,7 +7472,7 @@ function pCertTop(){
   h+=sec(`أوائل الشعب (المراكز 1–${CERT_TOP.cls})`, T('<th>الشعبة</th><th>المركز</th><th class="l">اسم الطالب</th><th>المجموع</th><th>النسبة</th>',
     classes.map(c=>{ const t=certTopN(rows.filter(r=>r.s.cls===c),CERT_TOP.cls); if(!t.length) return `<tr><td><b>${esc(c)}</b></td><td colspan="4" class="c-mut">لا يوجد طلاب مؤهلون</td></tr>`;
       return t.map((x,i)=>`<tr class="${i===0?'grp-first':''}">${i===0?`<td rowspan="${t.length}"><b>${esc(c)}</b></td>`:''}<td><b>${x.rank}</b></td><td class="nm">${esc(x.s.name)}</td><td><b>${certFmt(x.total)}</b> <small class="c-mut">/ ${x.max}</small></td><td class="c-exc"><b>${f(x.pct)}</b></td></tr>`).join(''); }).join(''),'','dense'));
-  return `<div class="sheet">${RH('أوائل الشعب والمراحل', `للتكريم — ${P.label} (درجات الشهادة)`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'certtop')}${h}${certSigs()}</div>`;
+  return `<div class="sheet">${RH('أوائل الشعب والمراحل', `للتكريم — ${P.label} (درجات الشهادة)`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'certtop')}${certDerNote(M)}${h}${certSigs()}</div>`;
 }
 
 Object.assign(ACT,{
