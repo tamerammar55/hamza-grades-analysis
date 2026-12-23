@@ -991,6 +991,11 @@ kbd{font:600 10.5px/1 var(--font);border:1px solid var(--line-2);border-bottom-w
 .pdfmode .bar,.pdfmode .nn-rb .bar{grid-template-columns:minmax(170px,280px) 1fr 62px}
 .pdfmode .dvr{grid-template-columns:minmax(170px,280px) 1fr 54px}
 
+.nn-src{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.nn-src b{color:var(--ink);font-size:13px}.nn-src small{flex-basis:100%;font-size:11.5px}
+.nav button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.pdfmode .ch{max-width:100%}
+
 .sig .sig-img{max-width:230px}
 </style>
 </head>
@@ -1549,7 +1554,7 @@ const ico = k => `<svg viewBox="0 0 24 24">${ICON[k]||''}</svg>`;
 const NAV = [
   {g:'الرئيسية', items:[['my','مهامي','check']]},
   {g:'البيانات', items:[['data','الأعوام والملفات','upload'],['quality','جودة البيانات','shield'],['audit','سجل العمليات','history'],['settings','الإعدادات والأهداف','gear']]},
-  {g:'تقارير عامة', items:[['exec','لوحة القياس','gauge'],['committee','تقرير لجنة التحصيل','report'],['final','نتائج الدور الأول من 100','sheet'],['compare','مقارنة الصفوف والشعب','layers'],['years','مقارنة الأعوام الدراسية','cal'],['nn','تحليل الشبكة الوطنية','net'],['nnhonor','تكريم المتميزين','trophy'],['nnposter','بوستر النتائج','trophy'],['nnslides','العرض التقديمي للنتائج','report'],['nncommittee','محاضر لجنة التحصيل','report'],['nnsession','الجلسات الفردية للمعلمين','report']]},
+  {g:'تقارير عامة', items:[['exec','لوحة القياس','gauge'],['committee','تقرير لجنة التحصيل','report'],['final','نتائج الدور الأول من 100','sheet'],['compare','مقارنة الصفوف والشعب','layers'],['years','مقارنة الأعوام الدراسية','cal'],['nn','تحليل الشبكة الوطنية','net'],['nnhonor','تكريم المتميزين','trophy'],['nnposter','بوستر النتائج','trophy'],['nnslides','العرض التقديمي','report'],['nncommittee','محاضر لجنة التحصيل','report'],['nnsession','الجلسات الفردية','report']]},
   {g:'المواد', items:[['subjects','تحليل المواد','book'],['tiers','تصنيف الطلاب','tiers'],['dist','توزيع الدرجات','dist'],['progress','تطور الأداء','trend']]},
   {g:'القسم', items:[['dept','تقارير القسم','report'],['deptcmp','مقارنة الأقسام','layers']]},
   {g:'الشعب والمعلمون', items:[['class','تقرير شعبة','cls'],['qd','التقرير الكمي والوصفي','report'],['plan','خطة تحسين الأداء','trend'],['growth','تحليل النمو','growth'],['teachers','تقارير المعلمين','user']]},
@@ -1727,7 +1732,7 @@ function renderNav(){
   $('#nav').innerHTML = NAV.map(g=>({...g, items:g.items.filter(([id])=>canSee(id))})).filter(g=>g.items.length).map(g=>`<h4>${g.g}</h4>${g.items.map(([id,l,ic])=>{
     const dis = !d && !['data','years','settings','audit','nn','nnhonor','nnposter','nnslides','nncommittee','nnsession'].includes(id) && isFull();
     const cnt = id==='risk' && risk ? `<span class="cnt">${risk}</span>` : '';
-    return `<button data-act="nav" data-v="${id}" class="${st.page===id?'on':''}" ${dis?'disabled':''}>${ico(ic)}<span>${l}</span>${cnt}</button>`;
+    return `<button data-act="nav" data-v="${id}" title="${l}" class="${st.page===id?'on':''}" ${dis?'disabled':''}>${ico(ic)}<span>${l}</span>${cnt}</button>`;
   }).join('')}`).join('');
 }
 function renderToolbar(){
@@ -1758,6 +1763,7 @@ function renderView(){
   const P={data:pData, settings:pSettings, committee:pCommittee, range:pRange, qd:pQD, plan:pPlan, export:pExport, exec:pExec, final:pFinal, compare:pCompare, years:pYears, subjects:pSubjects, tiers:pTiers, dist:pDist, progress:pProgress, class:pClass, teachers:pTeachers, honor:pHonor, risk:pRisk, student:pStudent, my:pMy, growth:pGrowth, quality:pQuality, audit:pAudit, dept:pDept, deptcmp:pDeptCmp, certs:pCerts, nn:pNN, nnhonor:pNNHonor, nnposter:pNNPoster, nnslides:pNNSlides, nncommittee:pNNCommittee, nnsession:pNNSession};
   let html;
   try{ html=P[st.page](); }catch(e){ console.error(e); html=`<div class="sheet">${empty('تعذّر إنشاء التقرير', `<br><small>${esc(e.message)}</small>`)}</div>`; }
+  if(typeof NN_SRC_PAGES!=='undefined' && NN_SRC_PAGES.includes(st.page)) html=nnSrcBar()+html;
   $('#view').innerHTML=html;
   document.title = (TITLES[st.page]||'') + ' — منصة تحليل الدرجات';
 }
@@ -2901,7 +2907,7 @@ function colChart(cats, series, opt={}){
   const lo = opt.lo ?? (unit==='%' ? floorOf([...vals, ...(Array.isArray(opt.target)?opt.target:opt.target!=null?[opt.target]:[])]) : 0);
   const hi = opt.hi ?? (unit==='%' ? 100 : Math.max(1,...vals)*1.12);
   const W=opt.W||720, H=opt.H||270, pr=40, pl=12, pt=22;
-  const cw=(W-pl-pr)/cats.length, maxChars=Math.max(4, Math.floor(cw/7.6)), rot=cw<40;
+  const cw=(W-pl-pr)/cats.length, maxChars=Math.max(4, Math.floor(cw/8.4)), rot=cw<40;
   const lines=cats.map(c=>wrapLabel(c,maxChars)), pb=rot?22+Math.min(64,Math.max(...cats.map(c=>String(c).length))*6.2):16+Math.max(...lines.map(l=>l.length))*13;
   const ih=H-pt-pb, y=v=>pt+ih-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*ih;
   const n=series.length, gw=cw*(n>1?0.82:0.56), bw=Math.min(46, gw/n), gap=n>1?Math.min(2,bw*.12):0;
@@ -2919,7 +2925,7 @@ function colChart(cats, series, opt={}){
       const x=x0-(j+1)*bw+gap/2, yy=y(v), h=Math.max(1,y(lo)-yy);
       const col=typeof s.color==='function'?s.color(v,i):s.color;
       bars+=`<rect class="tp" data-tip="${esc(c)}${n>1?' — '+esc(s.name):''}: ${unit==='%'?r1(v)+'%':r0(v)}${opt.tipExtra?esc(opt.tipExtra(i,j)):''}" x="${x}" y="${yy}" width="${bw-gap}" height="${h}" rx="2" fill="${col}"/>`;
-      if(showVals){ const tv=unit==='%'?r1(v):r0(v); if(bw>=20) bars+=`<text class="vt" x="${x+(bw-gap)/2}" y="${yy-4}" text-anchor="middle" style="font-size:${fs}px">${tv}</text>`; else if(h>=30){ const tx=x+(bw-gap)/2+3.2, ty=yy+4; bars+=`<text class="iv" x="${tx}" y="${ty}" text-anchor="end" transform="rotate(-90 ${tx} ${ty})" style="font-size:9px">${tv}</text>`; } }
+      if(showVals){ const tv=unit==='%'?r1(v):r0(v), tw=String(tv).length*fs*0.62; if(tw<=bw+1) bars+=`<text class="vt" x="${x+(bw-gap)/2}" y="${yy-4}" text-anchor="middle" style="font-size:${fs}px">${tv}</text>`; else if(h>=tw+8){ const tx=x+(bw-gap)/2+3.2, ty=yy+4; bars+=`<text class="iv" x="${tx}" y="${ty}" text-anchor="end" transform="rotate(-90 ${tx} ${ty})" style="font-size:9px">${tv}</text>`; } }
     });
     bars+= rot ? `<text class="cl sm" x="${cx+3}" y="${H-pb+12}" text-anchor="end" transform="rotate(-50 ${cx+3} ${H-pb+12})">${esc(c)}</text>` : svgText(cx, H-pb+16, lines[i], 'cl');
   });
@@ -5814,6 +5820,7 @@ if(typeof ACT!=='undefined') Object.assign(ACT,{ tsigdept(v){ st.tsigDept=v; TSI
 // خط لوسيل في الرسوم البيانية عند التصدير: نصوص SVG تُرسم كصورة لا ترى أنماط الصفحة، فنثبّت الخط والحجم واللون عليها مباشرة
 function inlineSvgFonts(root){
   const FF='"Lusail","DC Lusail","LusailUI","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif';
+  root.querySelectorAll('svg.ch,svg[viewBox]').forEach(sv=>{ const r=sv.getBoundingClientRect(); if(r.width>0&&r.height>0){ sv.setAttribute('width',Math.round(r.width)); sv.setAttribute('height',Math.round(r.height)); } });
   root.querySelectorAll('svg text').forEach(t=>{ const cs=getComputedStyle(t); t.style.fontFamily=FF; t.style.fontSize=cs.fontSize; t.style.fontWeight=cs.fontWeight; if(!t.getAttribute('fill')) t.style.fill=cs.fill; });
 }
 // ===================================================================
@@ -5941,7 +5948,7 @@ function nnSplitMulti(rows){
       return pos.map(([p],k)=>rows.map((row,r)=>(r<i||!row)?row:[...row.slice(p,ed[k]), ...row.slice(end)])); } }
   return [rows];
 }
-const nnVA = (y=currentYear) => (YEARS[y]&&YEARS[y].cards.nn&&YEARS[y].cards.nn.va)||null;
+const nnVA = (y=currentYear) => st.nnSrc==='pf' ? null : (YEARS[y]&&YEARS[y].cards.nn&&YEARS[y].cards.nn.va)||null;
 
 // ---------- الشبكة الوطنية في قاعدة البيانات: نسخة لكل قسم ولكل معلم (المنسق يقرأ قسمه، والمعلم شعبه فقط) ----------
 const nnSameL = (a,b) => norm(nnCanonL(a))===norm(nnCanonL(b));
@@ -6024,7 +6031,8 @@ function nnFinalCalc(y){
   const F={__virtual:true, school:W({type:'school',school:{pass:nnR2(sPass),ach:nnR2(sAch),cls}}), grade:W({type:'grade',grades}), section:W({type:'section',sections}), teacher:W({type:'teacher',teachers}), students:W({type:'students',students})};
   NN_FINAL_CACHE[y]={sig,F}; return F;
 }
-const nnRep = (y=currentYear) => { const R=nnRepRaw(y); if(R.final) return R; const F=nnFinalCalc(y); return F?{...R, final:F}:R; };
+const nnRepNN = (y=currentYear) => { const R=nnRepRaw(y); if(R.final) return R; const F=nnFinalCalc(y); return F?{...R, final:F}:R; };
+const nnRep = (y=currentYear) => (st.nnSrc==='pf' ? nnPfRep(y) : nnRepNN(y));
 let NN_MSG=null;
 async function nnUpload(files){
   if(!canSee('data') || !files.length) return;
@@ -6315,7 +6323,7 @@ function pNN(){
       const ab=Object.values(by).sort((a,b)=>byCls(a.cls,b.cls)||b.ls.length-a.ls.length||a.name.localeCompare(b.name,'ar'));
       h+=S2(`الغائبون والمنقطعون (${ab.length} طالباً — ${M.absent.length} نتيجة)`, T('<th>م</th><th class="l">اسم الطالب</th><th>الشعبة</th><th>عدد المواد</th><th class="l">المواد غير المحتسبة</th>', ab.map((x,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.cls)}</td><td><b>${x.ls.length}</b></td><td class="l" style="white-space:normal">${esc(x.ls.map(nnSL).join('، '))}</td></tr>`).join(''),'','dense')+'<p class="note">طلاب لم تدخل نتائجهم في نسب "دون احتساب المنقطعين والغائبين"، مع المواد التي غابوا عنها.</p>'); } }
   const map=NN_REPORTS.find(x=>x[0]===rk), d=D(), ppk=map&&map[2];
-  if(d && ppk && d.availPkgs.includes(ppk) && subs.length){ const rows=subs.map(s=>{ const L=d.subjects.find(x=>sameSubject(x,s.l)); if(!L) return null; const a=aggSubject(d.students,L,ppk); return a.n?{l:s.l,nn:s.ach,pf:a.ach,nnp:s.pass,pfp:a.passRate}:null; }).filter(Boolean);
+  if(st.nnSrc!=='pf' && d && ppk && d.availPkgs.includes(ppk) && subs.length){ const rows=subs.map(s=>{ const L=d.subjects.find(x=>sameSubject(x,s.l)); if(!L) return null; const a=aggSubject(d.students,L,ppk); return a.n?{l:s.l,nn:s.ach,pf:a.ach,nnp:s.pass,pfp:a.passRate}:null; }).filter(Boolean);
     if(rows.length) h+=S2(`مقارنة بتحليل المنصة (${PKG[ppk].label})`, T('<th class="l">المادة</th><th>تحصيل الشبكة</th><th>تحصيل المنصة</th><th>فرق التحصيل<br><small>الشبكة − المنصة</small></th><th>نجاح الشبكة</th><th>نجاح المنصة</th><th>فرق النجاح<br><small>الشبكة − المنصة</small></th><th>التطابق</th>', rows.map(r=>{
       const dd=(a,b)=>a==null||b==null?null:Math.round((r1(a)-r1(b))*10)/10, da=dd(r.nn,r.pf), dp=dd(r.nnp,r.pfp), m=Math.max(Math.abs(da??0),Math.abs(dp??0));
       const ds=d=>d==null?'—':d===0?'0':`<bdi dir="ltr">${d>0?'+':''}${d}</bdi>`, dc=d=>d==null?'':Math.abs(d)>=3?'c-fail':Math.abs(d)>=1?'c-weak':'c-exc';
@@ -6977,7 +6985,7 @@ const NN_JS_AX = [
   'كيف سيتم تحدي المتفوقين وتقديم أنشطة إثرائية لهم للمحافظة على مستواهم؟'
 ];
 const NN_JS_FST = {done:'نُفّذ', partial:'نُفّذ جزئياً', not:'لم يُنفّذ'};
-const nnJsKey = (rk, t) => `${rk}|${norm(t.name)}|${norm(nnCanonL(t.l))}`;
+const nnJsKey = (rk, t) => `${st.nnSrc==='pf'?'pf:':''}${rk}|${norm(t.name)}|${norm(nnCanonL(t.l))}`;
 const nnJsGet = (k, y=currentYear) => ((YEARS[y]&&YEARS[y].cards.nnjs)||{})[k]||{};
 const nnJsSet = (k, fn) => { const c=YEARS[currentYear].cards; c.nnjs=c.nnjs||{}; const o=c.nnjs[k]=c.nnjs[k]||{}; fn(o); };
 const nnJsHead = () => `<div class="m4-hd js-hd" style="display:block;text-align:center;border-bottom:4px double #7A1F2B;padding:0 0 8px;margin:0 0 14px"><img style="width:74%;max-width:600px;height:auto;display:inline-block" src="${NN_JS_BANNER}" alt="وزارة التربية والتعليم والتعليم العالي — مدرسة حمزة بن عبد المطلب الإعدادية للبنين"></div>`;
@@ -7193,6 +7201,71 @@ Object.assign(ACT,{
     catch(e){ alert('تعذّر إنشاء ملف Word: '+e.message); } finally{ busy(''); } },
   async nnjspdf(){ if(!nnJsCan()) return; if(!pdfReady()){ alert('مكتبات PDF لم تُحمَّل.'); return; } const html=nnJsDocHtml(); window.__M4HF=await nnM4HF(190*MM, nnJsHead(), nnJsFoot()); try{ await savePdf(safeName(nnJsName())+'.pdf', html); } finally{ window.__M4HF=null; } },
 });
+// ===================================================================
+// مصدر النتائج لتقارير «الشبكة الوطنية»: الشبكة الوطنية أو المنصة (ملفات الرصد)
+// تُبنى من بيانات المنصة تقارير بنفس بنية تقارير الشبكة، فتعمل عليها كل الصفحات كما هي:
+// التحليل، التكريم، البوستر، العرض التقديمي، محاضر اللجنة، الجلسات الفردية
+// ===================================================================
+const NN_SRC_KEY='hamza.nnSrc';
+try{ const v=localStorage.getItem(NN_SRC_KEY); if(v==='pf'||v==='nn') st.nnSrc=v; }catch(e){}
+const nnSrc = () => st.nnSrc==='pf' ? 'pf' : 'nn';
+const nnHasPf = (y=currentYear) => { const d=DY(y); return !!(d && d.availPkgs && d.availPkgs.length); };
+const nnHasNN = (y=currentYear) => Object.keys(nnRepNN(y)).length>0;
+
+const NN_PF_CACHE = new WeakMap();
+function nnPfRep(y=currentYear){
+  const Y=YEARS[y]; if(!Y||!Y.data) return {};
+  const who=(me()&&(me().u||me().n))||'';
+  const c=NN_PF_CACHE.get(Y.data); if(c && c.who===who) return c.R;
+  const d=DY(y); if(!d) return {};
+  const R={};
+  const r2=v=>Math.round(v*100)/100, gOf=cls=>+String(cls).split('/')[0]||null;
+  const agg=a=>({ach:r2(avg(a)), pass:r2(a.filter(v=>v>=PASS).length/a.length*100)});
+  NN_REPORTS.forEach(([rk,,pk])=>{
+    if(!d.availPkgs.includes(pk)) return;
+    const ex=[], all=[];
+    d.students.forEach(s=>{ const cls=normClass(s.cls)||s.cls; d.subjects.forEach(l=>{ const RR_=RR(s,l,pk); if(!RR_) return; const p=RR_.pkg[pk];
+      if(p.special || !p.counted){ all.push([s.name, cls, l, null, null, p.special||'غير مرصود']); return; }
+      const row=[s.name, cls, l, r2(p.pct), p.total, '']; ex.push(row); all.push(row); }); });
+    if(!ex.length) return;
+    const bySec={}, byGL={}, byL={};
+    ex.forEach(s=>{ (bySec[s[1]+'|'+s[2]]=bySec[s[1]+'|'+s[2]]||[]).push(s[3]); (byGL[gOf(s[1])+'|'+s[2]]=byGL[gOf(s[1])+'|'+s[2]]||[]).push(s[3]); (byL[s[2]]=byL[s[2]]||[]).push(s[3]); });
+    const sections=Object.entries(bySec).map(([k,a])=>{ const [cls,l]=k.split('|'); return {g:gOf(cls), l, sec:String(+String(cls).split('/')[1]), cls, ...agg(a)}; });
+    const gs=[...new Set(sections.map(s=>s.g))].filter(Boolean).sort((a,b)=>a-b);
+    const grades=gs.map(g=>({g, total:false, subj:Object.fromEntries(Object.keys(byL).filter(l=>byGL[g+'|'+l]).map(l=>[l,agg(byGL[g+'|'+l])]))})).concat([{g:null,total:true,subj:Object.fromEntries(Object.entries(byL).map(([l,a])=>[l,agg(a)]))}]);
+    const allP=ex.map(s=>s[3]), sch=agg(allP), subjT=Object.values(grades[grades.length-1].subj);
+    const sAch=avg(subjT.map(x=>x.ach)), sPass=avg(subjT.map(x=>x.pass));
+    const clsName=sAch>=90?'ممتاز':sAch>=80?'جيد جداً':sAch>=70?'جيد':sAch>=60?'مقبول':'ضعيف';
+    // المعلمون من قوائم المعلمين المرفوعة في المنصة لهذا الاختبار
+    const tb={};
+    (teachersFor(d,pk)||[]).forEach(t=>{ if(!t.subjectKey) return; const cls=normClass(t.cls)||t.cls; const sc=sections.find(x=>x.cls===cls && x.l===t.subjectKey); if(!sc) return;
+      const g=gOf(cls), k=norm(t.name)+'|'+t.subjectKey+'|'+g; const o=tb[k]=tb[k]||{name:t.name, l:t.subjectKey, g, secs:[]};
+      if(!o.secs.some(x=>x.cls===cls)) o.secs.push({sec:sc.sec, cls, pass:sc.pass, ach:sc.ach}); });
+    const teachers=Object.values(tb).map(t=>{ const sts=ex.filter(s=>s[2]===t.l && t.secs.some(x=>x.cls===s[1])).map(s=>s[3]); return {...t, total:sts.length?agg(sts):{pass:r2(avg(t.secs.map(x=>x.pass))), ach:r2(avg(t.secs.map(x=>x.ach)))}}; });
+    const W=(o,v)=>({...o, variant:v, report:rk, year:y, computed:true, pf:true});
+    R[rk]={__virtual:true, __pf:true, school:{ex:W({type:'school', school:{pass:r2(sPass), ach:r2(sAch), cls:clsName}},'ex')}, grade:{ex:W({type:'grade', grades},'ex')}, section:{ex:W({type:'section', sections},'ex')},
+      teacher:{ex:W({type:'teacher', teachers},'ex')}, students:{ex:W({type:'students', students:ex},'ex'), all:W({type:'students', students:all},'all')}};
+  });
+  NN_PF_CACHE.set(Y.data,{who,R}); return R;
+}
+
+// شريط اختيار المصدر أعلى كل تبويب من تبويبات تقارير الشبكة
+function nnSrcBar(){
+  const hasP=nnHasPf(), hasN=nnHasNN(), s=nnSrc();
+  const b=(v,l,ok,tip)=>`<button class="btn sm ${s===v?'pri':''}" data-act="nnsrc" data-v="${v}" ${ok?'':'disabled'} title="${esc(tip)}">${l}</button>`;
+  return `<div class="nn-src noprint"><b>مصدر النتائج:</b>${b('nn','الشبكة الوطنية',hasN,hasN?'نتائج ملفات الشبكة الوطنية المرفوعة':'لم تُرفع ملفات الشبكة الوطنية لهذا العام')}${b('pf','المنصة (ملفات الرصد)',hasP,hasP?'نتائج التقييم الرئيسي من ملفات الرصد في المنصة':'لم تُرفع ملفات الرصد لهذا العام')}<small class="c-mut">${s==='pf'?'التقرير الأول = منتصف الفصل الأول، الثاني = نهاية الفصل الأول، الثالث = منتصف الفصل الثاني، الرابع = نهاية الفصل الثاني، النهائي = الدور الأول.':'نتائج الشبكة الوطنية كما وردت في ملفاتها.'}</small></div>`;
+}
+// في وضع المنصة تُستبدل عبارة «الشبكة الوطنية» في عناوين التقارير ونصوصها
+const nnSrcTxt = h => nnSrc()==='pf' ? String(h).replace(/تقارير الشبكة الوطنية/g,'نتائج المنصة').replace(/نتائج الشبكة الوطنية/g,'نتائج المنصة').replace(/تصنيف الشبكة الوطنية/g,'تصنيف المستويات').replace(/الشبكة الوطنية/g,'المنصة') : h;
+const nnSrcWrap = fn => function(...a){ const h=fn.apply(this,a); return nnSrcTxt(h); };
+Object.assign(ACT,{
+  nnsrc(v){ if(v!=='pf'&&v!=='nn') return; st.nnSrc=v; try{ localStorage.setItem(NN_SRC_KEY,v); }catch(e){}
+    const ks=Object.keys(nnRep()).sort(nnOrd); if(!ks.includes(st.nnR)) st.nnR=ks[ks.length-1]; renderAll(); },
+});
+
+// تطبيق المصدر على صفحات تقارير الشبكة ونصوص تصديرها
+pNN=nnSrcWrap(pNN); pNNAll=nnSrcWrap(pNNAll); pNNHonor=nnSrcWrap(pNNHonor); pNNPoster=nnSrcWrap(pNNPoster); pNNSlides=nnSrcWrap(pNNSlides); pNNCommittee=nnSrcWrap(pNNCommittee); pNNSession=nnSrcWrap(pNNSession);
+const NN_SRC_PAGES=['nn','nnhonor','nnposter','nnslides','nncommittee','nnsession'];
 
 (async()=>{ opsInit(); uiInit(); await load(); if(await cloudDetect()){ cloudBoot(); return; } if(restoreSession()){ syncFilters(); if(['teacher','coord'].includes(role()) && D() && !location.hash) st.page='my'; applyHash(); renderAll(); } else showLogin(); })();
 
