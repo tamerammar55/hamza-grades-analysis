@@ -998,6 +998,10 @@ kbd{font:600 10.5px/1 var(--font);border:1px solid var(--line-2);border-bottom-w
 
 .cert-top1 td{background:#fff8e1}.cert-top2 td{background:#f6f7f9}.cert-top3 td{background:#fbf1ea}
 
+.pdfmode .cert-sheet .t.dense th,.pdfmode .cert-sheet .t.dense td{font-size:12px!important;padding:3px 4px!important;line-height:1.4!important}
+.pdfmode .cert-sheet .t.dense td.nm{font-size:12px!important}
+.pdfmode .cert-sheet .t.dense th small,.pdfmode .cert-sheet .t.dense td small{font-size:10.5px!important}
+
 .sig .sig-img{max-width:230px}
 </style>
 </head>
@@ -3117,7 +3121,7 @@ async function htmlToPdf(html, onSheet){
       const pw=wide?297:210, ph=wide?210:297, mx=wide?7:10, my=wide?7:10;
       const HF=window.__M4HF, hT=HF?HF.hd.h+3:0, hB=HF?HF.ft.h+3:0;
       const cwMm=pw-2*mx, chMm=ph-2*my-hT-hB;
-      const PK=1.34; sh.style.width=(cwMm*MM*PK)+'px';
+      const PK=1.34*(1+(pdfFontK()-1)*0.75); sh.style.width=(cwMm*MM*PK)+'px';
       await frame();
       const scale=1.6;
       const canvas=await html2canvas(sh,{scale, backgroundColor:'#ffffff', logging:false, useCORS:true});
@@ -5826,7 +5830,20 @@ if(typeof ACT!=='undefined') Object.assign(ACT,{ tsigdept(v){ st.tsigDept=v; TSI
 function inlineSvgFonts(root){
   const FF='"Lusail","DC Lusail","LusailUI","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif';
   root.querySelectorAll('svg.ch,svg[viewBox]').forEach(sv=>{ const r=sv.getBoundingClientRect(); if(r.width>0&&r.height>0){ sv.setAttribute('width',Math.round(r.width)); sv.setAttribute('height',Math.round(r.height)); } });
-  root.querySelectorAll('svg text').forEach(t=>{ const cs=getComputedStyle(t); t.style.fontFamily=FF; t.style.fontSize=cs.fontSize; t.style.fontWeight=cs.fontWeight; if(!t.getAttribute('fill')) t.style.fill=cs.fill; });
+  root.querySelectorAll('svg text').forEach(t=>{ const cs=getComputedStyle(t); t.style.fontFamily=FF; t.style.fontSize=(parseFloat(cs.fontSize)/(1+(pdfFontK()-1)*0.75))+'px'; t.style.fontWeight=cs.fontWeight; if(!t.getAttribute('fill')) t.style.fill=cs.fill; });
+}
+
+// معامل حجم الخط الفعلي على الجهاز مقارنة بالخط الذي ضُبطت عليه التقارير
+// (خط لوسيل المثبّت على الجهاز أكبر من الخطوط البديلة بنحو 1.4 مرة؛ نعوّض ذلك عند التصدير)
+let __PDFK=null;
+function pdfFontK(){
+  if(__PDFK) return __PDFK;
+  try{ const c=document.createElement('canvas').getContext('2d'); const ff=getComputedStyle(document.body).fontFamily;
+    c.font='14px '+ff; const w=c.measureText('حقق الطلاب في الفصل الأول نسبة تحصيل مرتفعة ونسبة نجاح ممتازة في جميع المواد الدراسية').width;
+    const m=c.measureText('جميع المواد حققت مستهدف التحصيل'); const h=(m.actualBoundingBoxAscent||0)+(m.actualBoundingBoxDescent||0);
+    let k=Math.max(w/546.6, h?h/15.5:0); if(!isFinite(k)||k<=0) k=1; __PDFK=Math.min(1.8,Math.max(0.85,k)); }
+  catch(e){ __PDFK=1; }
+  return __PDFK;
 }
 // ===================================================================
 // الشبكة الوطنية: رفع تقارير الشبكة لكل تقرير وكل عام، وتقرير تحليلي احترافي
@@ -7307,7 +7324,7 @@ function certDerive(R,key){
 }
 function certDerNote(M){ const n=M.rows.reduce((a,r)=>a+Object.values(r.cells).filter(c=>c&&c.derived).length,0); if(!n) return '';
   const P=M.P; const how=P.key==='sem1'?'الفصل الأول (40) = منتصف الفصل الأول (15) + نهاية الفصل الأول (25: النشاط من 50 يُحوَّل إلى 5 والتقييم الرئيسي من 50 يُحوَّل إلى 20)':P.key==='sem2'?'الفصل الثاني (60) = منتصف الفصل الثاني (15) + نهاية الفصل الثاني (45: النشاط من 50 يُحوَّل إلى 5 والتقييم الرئيسي من 50 يُحوَّل إلى 40)':'منتصف الفصل (15) = التقييم الرئيسي (30) ÷ 2';
-  return `<p class="note">ملاحظة: ${n} درجة محسوبة من مكوّنات التقييم (${how})، لأن عمود درجة الشهادة لم يُخزَّن عند رفع الملف. الفرق عن الدرجة الرسمية نصف درجة على الأكثر؛ للدقة الكاملة أعد رفع ملف الرصد.</p>`; }
+  return `<p class="note">* ${n} درجة محسوبة من المكوّنات: ${how}. للدرجات الرسمية أعد رفع ملفات الرصد.</p>`; }
 function certCell(s,l,P){ const R=s.subj[l]; if(!R||!R.comps) return null;
   let c = P.key in R.comps ? certComp(R,P.key) : null, der=false;
   if(!(P.key in R.comps) || (c==null && R.comps[P.key]==null)){ const x=certDerive(R,P.key); if(x){ c=x; der=!!x.derived||!(P.key in R.comps); } else if(!(P.key in R.comps)) return null; }
@@ -7383,12 +7400,12 @@ function pCert(){
   const TG=l=>targetOf(l)||{};
   let h='';
   // المؤشرات
-  h+=`<div class="kpis">${kpi('الطلاب', S.students, scopeName())}${kpi('نسبة التحصيل', f(S.ach), `متوسط نسب الطلاب في المواد${SY?` • ${last.y}: ${f(SY.ach)}`:''}`, tone(S.ach))}${kpi('نسبة النجاح', f(S.pass), `نتائج 50% فأكثر${SY?` • ${last.y}: ${f(SY.pass)}`:''}`, 'exc')}${kpi('ناجحون في جميع المواد', f(S.allPass), 'من الطلاب', 'mid')}${kpi('نتائج ممتاز (90% فأكثر)', f(S.exc), `${S.n} نتيجة`, 'exc')}${kpi('نتائج راسبة', S.fail, f(S.n?S.fail/S.n*100:null), S.fail?'fail':'')}</div>`;
+  h+=`<div class="kpis">${kpi('الطلاب', S.students, scopeName())}${kpi('نسبة التحصيل', f(S.ach), SY?`العام السابق ${certP(SY.ach)}`:'متوسط نسب الطلاب', tone(S.ach))}${kpi('نسبة النجاح', f(S.pass), SY?`العام السابق ${certP(SY.pass)}`:'نتائج 50% فأكثر', 'exc')}${kpi('ناجحون في جميع المواد', f(S.allPass), 'من الطلاب', 'mid')}${kpi('ممتاز (90% فأكثر)', f(S.exc), 'من النتائج', 'exc')}${kpi('نتائج راسبة', S.fail, f(S.n?S.fail/S.n*100:null), S.fail?'fail':'')}</div>`;
   // الملخص التنفيذي والقراءة
   const R=[], best=SUB[0], worst=SUB[SUB.length-1];
   R.push(`حقق الطلاب في ${P.label} (${scopeName()}) نسبة تحصيل ${certP(S.ach)} ونسبة نجاح ${certP(S.pass)}، ونجح ${certP(S.allPass)} من الطلاب في جميع المواد.`);
   if(SP){ const dA=S.ach-SP.ach, dP=S.pass-SP.pass; R.push(`مقارنة بـ${pP.label}: التحصيل ${dA>=0?'ارتفع':'انخفض'} ${r1(Math.abs(dA))} نقطة، والنجاح ${dP>=0?'ارتفع':'انخفض'} ${r1(Math.abs(dP))} نقطة.`); }
-  if(SY){ const dA=S.ach-SY.ach, dP=S.pass-SY.pass; R.push(`مقارنة بالفترة نفسها في العام ${last.y}: التحصيل ${dA>=0?'أعلى':'أقل'} بـ${r1(Math.abs(dA))} نقطة، والنجاح ${dP>=0?'أعلى':'أقل'} بـ${r1(Math.abs(dP))} نقطة.`); }
+  if(SY){ const dA=S.ach-SY.ach, dP=S.pass-SY.pass; R.push(`مقارنة بالفترة نفسها في العام ${last.y}: التحصيل ${dA>=0?'أعلى':'أقل'} بمقدار ${r1(Math.abs(dA))} نقطة، والنجاح ${dP>=0?'أعلى':'أقل'} بمقدار ${r1(Math.abs(dP))} نقطة.`); }
   else R.push('لا توجد بيانات لهذه الفترة في أعوام سابقة للمقارنة.');
   if(best&&worst&&best!==worst) R.push(`أعلى المواد تحصيلاً ${best.l} (${certP(best.ach)})، وأدناها ${worst.l} (${certP(worst.ach)}) بفارق ${r1(best.ach-worst.ach)} نقطة.`);
   const below=SUB.filter(x=>TG(x.l).ach!=null && x.ach<TG(x.l).ach); if(below.length) R.push(`مواد دون مستهدف التحصيل: ${below.map(x=>`${x.l} (${certP(x.ach)} مقابل ${TG(x.l).ach}%)`).join('، ')}.`); else if(SUB.some(x=>TG(x.l).ach!=null)) R.push('جميع المواد حققت مستهدف التحصيل.');
@@ -7397,17 +7414,17 @@ function pCert(){
   const grades=[...new Set(M.rows.map(r=>r.s.grade))].filter(g=>g!=null).sort((a,b)=>a-b);
   if(grades.length){ const gs=grades.map(g=>{ const rr=M.rows.filter(r=>r.s.grade===g); const a=certAgg(rr.flatMap(r=>M.labels.map(l=>r.cells[l]))); const ly=last?last.M.rows.filter(r=>r.s.grade===g):[]; const ay=ly.length?certAgg(ly.flatMap(r=>last.M.labels.map(l=>r.cells[l]))):null; return {g, ...a, n:rr.length, all:rr.filter(r=>r.n===r.nl&&r.fails===0).length/rr.length*100, py:ay}; });
     h+=sec('النتائج على مستوى المدرسة والصفوف', (grades.length>1?colChart(gs.map(x=>'الصف '+(GRADE_AR[x.g]||x.g)), [{name:'التحصيل', color:'#7A1F2B', data:gs.map(x=>x.ach)},{name:'النجاح', color:'#1d7a4e', data:gs.map(x=>x.pass)}], {H:230, title:'التحصيل والنجاح لكل صف'}):'')
-      +T(`<th class="l">الصف</th><th>الطلاب</th><th>التحصيل</th><th>النجاح</th><th>ناجحون في الكل</th><th>ممتاز</th>${last?`<th>تحصيل ${last.y}</th><th>التغير</th>`:''}`, gs.map(x=>`<tr><td class="l"><b>الصف ${GRADE_AR[x.g]||x.g}</b></td><td>${x.n}</td><td class="${toneCls(x.ach)}"><b>${f(x.ach)}</b></td><td>${f(x.pass)}</td><td>${f(x.all)}</td><td>${f(x.exc)}</td>${last?`<td>${f(x.py&&x.py.ach)}</td><td>${certSg(certD(x.ach,x.py&&x.py.ach))}</td>`:''}</tr>`).join('')+`<tr class="tot"><td class="l"><b>${scopeName()}</b></td><td>${S.students}</td><td><b>${f(S.ach)}</b></td><td><b>${f(S.pass)}</b></td><td>${f(S.allPass)}</td><td>${f(S.exc)}</td>${last?`<td>${f(SY&&SY.ach)}</td><td>${certSg(certD(S.ach,SY&&SY.ach))}</td>`:''}</tr>`,'','dense')); }
+      +T(`<th class="l">الصف</th><th>الطلاب</th><th>التحصيل</th><th>النجاح</th><th>ناجحون<br>في الكل</th><th>ممتاز</th>${last?`<th>تحصيل<br>العام السابق</th><th>التغير</th>`:''}`, gs.map(x=>`<tr><td class="l"><b>الصف ${GRADE_AR[x.g]||x.g}</b></td><td>${x.n}</td><td class="${toneCls(x.ach)}"><b>${f(x.ach)}</b></td><td>${f(x.pass)}</td><td>${f(x.all)}</td><td>${f(x.exc)}</td>${last?`<td>${f(x.py&&x.py.ach)}</td><td>${certSg(certD(x.ach,x.py&&x.py.ach))}</td>`:''}</tr>`).join('')+`<tr class="tot"><td class="l"><b>${scopeName()}</b></td><td>${S.students}</td><td><b>${f(S.ach)}</b></td><td><b>${f(S.pass)}</b></td><td>${f(S.allPass)}</td><td>${f(S.exc)}</td>${last?`<td>${f(SY&&SY.ach)}</td><td>${certSg(certD(S.ach,SY&&SY.ach))}</td>`:''}</tr>`,'','dense')); }
   // المواد
   const sr=[];
   SUB.forEach(x=>{ const t=TG(x.l), y=subjOf(SUBY,x.l), pv=subjOf(SUBP,x.l);
-    if(t.ach!=null && x.ach<t.ach) sr.push(`${x.l}: التحصيل ${certP(x.ach)} دون المستهدف (${t.ach}%) بـ${r1(t.ach-x.ach)} نقطة.`);
+    if(t.ach!=null && x.ach<t.ach) sr.push(`${x.l}: التحصيل ${certP(x.ach)} دون المستهدف (${t.ach}%) بمقدار ${r1(t.ach-x.ach)} نقطة.`);
     if(y && x.ach-y.ach<=-2) sr.push(`${x.l}: تراجع التحصيل ${r1(y.ach-x.ach)} نقطة عن العام ${last.y}.`);
     if(y && x.ach-y.ach>=2) sr.push(`${x.l}: تحسّن التحصيل ${r1(x.ach-y.ach)} نقطة عن العام ${last.y}.`);
     if(x.fail>=5) sr.push(`${x.l}: ${x.fail} نتيجة راسبة (نجاح ${certP(x.pass)}).`); });
-  h+=sec('تحليل المواد', colChart(SUB.map(x=>x.l), [{name:`${P.label} ${currentYear}`, color:'#7A1F2B', data:SUB.map(x=>x.ach)}, ...(last?[{name:`${P.label} ${last.y}`, color:'#c9a13b', data:SUB.map(x=>{ const y=subjOf(SUBY,x.l); return y?y.ach:null; })}]:[]), ...(MP?[{name:pP.label, color:'#6a8fb3', data:SUB.map(x=>{ const y=subjOf(SUBP,x.l); return y?y.ach:null; })}]:[])], {H:270, title:'نسبة التحصيل لكل مادة', target:SUB.map(x=>TG(x.l).ach??null)})
-    +T(`<th>م</th><th class="l">المادة</th><th>الطلاب</th><th>المتوسط<br><small>من ${P.max}</small></th><th>التحصيل</th><th>النجاح</th><th>المستهدف</th>${CERT_TIERS.map(t=>`<th>${t[0]}</th>`).join('')}${MP?`<th>عن ${esc(pP.label)}</th>`:''}${last?`<th>عن ${last.y}</th>`:''}`,
-      SUB.map((x,i)=>{ const t=TG(x.l), y=subjOf(SUBY,x.l), pv=subjOf(SUBP,x.l); return `<tr><td>${i+1}</td><td class="l">${esc(x.l)}</td><td>${x.n}</td><td>${certFmt(x.mv)}</td><td class="${t.ach!=null?(x.ach>=t.ach?'c-exc':'c-fail'):toneCls(x.ach)}"><b>${f(x.ach)}</b></td><td>${f(x.pass)}</td><td><small>${t.ach!=null?`${t.ach}% / ${t.pass}%`:'—'}</small></td>${CERT_TIERS.map(tt=>`<td style="color:${tt[2]}">${x.t[tt[0]]||0}</td>`).join('')}${MP?`<td>${certSg(certD(x.ach,pv&&pv.ach))}</td>`:''}${last?`<td>${certSg(certD(x.ach,y&&y.ach))}</td>`:''}</tr>`; }).join(''),'','dense')
+  h+=sec('تحليل المواد', colChart(SUB.map(x=>x.l), [{name:`${P.label} ${currentYear}`, color:'#7A1F2B', data:SUB.map(x=>x.ach)}, ...(last?[{name:`${P.label} ${last.y}`, color:'#c9a13b', data:SUB.map(x=>{ const y=subjOf(SUBY,x.l); return y?y.ach:null; })}]:[]), ...(MP?[{name:pP.label, color:'#6a8fb3', data:SUB.map(x=>{ const y=subjOf(SUBP,x.l); return y?y.ach:null; })}]:[])], {H:290, title:'نسبة التحصيل لكل مادة', labels:(1+(last?1:0)+(MP?1:0))<=2, target:SUB.map(x=>TG(x.l).ach??null)})
+    +T(`<th>م</th><th class="l">المادة</th><th>الطلاب</th><th>المتوسط<br><small>/${P.max}</small></th><th>التحصيل</th><th>النجاح</th><th>مستهدف<br>التحصيل</th>${CERT_TIERS.map(t=>`<th>${t[0]}</th>`).join('')}${MP?`<th>± الفترة<br>السابقة</th>`:''}${last?`<th>± العام<br>السابق</th>`:''}`,
+      SUB.map((x,i)=>{ const t=TG(x.l), y=subjOf(SUBY,x.l), pv=subjOf(SUBP,x.l); return `<tr><td>${i+1}</td><td class="l">${esc(x.l)}</td><td>${x.n}</td><td>${certFmt(x.mv)}</td><td class="${t.ach!=null?(x.ach>=t.ach?'c-exc':'c-fail'):toneCls(x.ach)}"><b>${f(x.ach)}</b></td><td>${f(x.pass)}</td><td><small>${t.ach!=null?`${t.ach}%`:'—'}</small></td>${CERT_TIERS.map(tt=>`<td style="color:${tt[2]}">${x.t[tt[0]]||0}</td>`).join('')}${MP?`<td>${certSg(certD(x.ach,pv&&pv.ach))}</td>`:''}${last?`<td>${certSg(certD(x.ach,y&&y.ach))}</td>`:''}</tr>`; }).join(''),'','dense')
     +`<p class="note">التحصيل = متوسط نسب الطلاب (الدرجة ÷ ${P.max})، والنجاح = نسبة النتائج 50% فأكثر. التقديرات: ممتاز 90% فأكثر • جيد جداً 80 • جيد 70 • مقبول 60 • ضعيف 50 • راسب أقل من 50%.</p>`
     +(sr.length?`<div class="sub-h">قراءة نتائج المواد</div><ul class="ul">${sr.map(x=>`<li>${x}</li>`).join('')}</ul>`:''));
   // الشعب
@@ -7416,17 +7433,17 @@ function pCert(){
     const cs=classes.map(c=>{ const rr=M.rows.filter(r=>r.s.cls===c), a=certAgg(rr.flatMap(r=>M.labels.map(l=>r.cells[l]))), g=rr[0].s.grade; const ps=M.labels.map(l=>({l, a:certAgg(rr.map(r=>r.cells[l])).ach})).filter(x=>x.a!=null).sort((x,y)=>x.a-y.a);
       return {c, g, ...a, n:rr.length, all:rr.filter(r=>r.n===r.nl&&r.fails===0).length/rr.length*100, dg:certD(a.ach,gA[g]), low:ps[0], top:certTopN(rr,1)}; }).sort((a,b)=>b.ach-a.ach);
     const lowC=cs.filter(x=>x.dg!=null&&x.dg<=-2), hiC=cs.filter(x=>x.dg!=null&&x.dg>=2);
-    h+=sec('تحليل الشعب', rankBars(cs.map(x=>({label:`الشعبة ${x.c}`, v:x.ach})))
-      +T('<th>م</th><th>الشعبة</th><th>الطلاب</th><th>التحصيل</th><th>النجاح</th><th>ناجحون في الكل</th><th>ممتاز</th><th>عن متوسط الصف</th><th class="l">أضعف مادة</th><th class="l">الأول على الشعبة</th>',
+    h+=sec('تحليل الشعب', (cs.length>12?'':rankBars(cs.map(x=>({label:`الشعبة ${x.c}`, v:x.ach}))))
+      +T('<th>م</th><th>الشعبة</th><th>الطلاب</th><th>التحصيل</th><th>النجاح</th><th>ناجحون<br>في الكل</th><th>ممتاز</th><th>± متوسط<br>الصف</th><th class="l">أضعف مادة</th><th class="l">الأول على الشعبة</th>',
         cs.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.c)}</b></td><td>${x.n}</td><td class="${toneCls(x.ach)}"><b>${f(x.ach)}</b></td><td>${f(x.pass)}</td><td>${f(x.all)}</td><td>${f(x.exc)}</td><td>${certSg(x.dg)}</td><td class="l">${x.low?`${esc(x.low.l)} <small class="c-mut">(${f(x.low.a)})</small>`:'—'}</td><td class="l">${x.top.map(t=>esc(t.s.name)).join('، ')||'—'}</td></tr>`).join(''),'','dense')
       +`<div class="sub-h">قراءة نتائج الشعب</div><ul class="ul"><li>أعلى الشعب تحصيلاً ${esc(cs[0].c)} (${certP(cs[0].ach)})، وأدناها ${esc(cs[cs.length-1].c)} (${certP(cs[cs.length-1].ach)}).</li>${hiC.length?`<li>شعب تتفوق على متوسط صفها بنقطتين فأكثر: ${hiC.map(x=>x.c).join('، ')}.</li>`:''}${lowC.length?`<li>شعب دون متوسط صفها بنقطتين فأكثر: ${lowC.map(x=>`${x.c} (${r1(x.dg)})`).join('، ')} — تحتاج متابعة.</li>`:'<li>لا توجد شعب تقل عن متوسط صفها بنقطتين فأكثر.</li>'}</ul>`); }
   // المعلمون
   const TT=certTeachers(M);
   if(TT.length){ const subAvg=l=>(subjOf(SUB,l)||{}).ach;
     const byL=[...new Set(TT.map(t=>t.l))];
-    let body=rankBars(TT.slice().sort((a,b)=>b.ach-a.ach).map(t=>({label:`${t.name} — ${t.l}`, v:t.ach})));
+    let body='';
     body+=byL.map(l=>{ const ts=TT.filter(t=>t.l===l).sort((a,b)=>b.ach-a.ach), sa=subAvg(l);
-      return `<div class="sub-h">${esc(l)} <small class="c-mut">— متوسط المادة ${f(sa)}</small></div>`+T('<th>م</th><th class="l">المعلم</th><th>الشعب</th><th>الطلاب</th><th>التحصيل</th><th>النجاح</th><th>ممتاز</th><th>راسبون</th><th>عن متوسط المادة</th>',
+      return `<div class="sub-h">${esc(l)} <small class="c-mut">— متوسط المادة ${f(sa)}</small></div>`+T('<th>م</th><th class="l">المعلم</th><th>الشعب</th><th>الطلاب</th><th>التحصيل</th><th>النجاح</th><th>ممتاز</th><th>راسبون</th><th>± متوسط<br>المادة</th>',
         ts.map((t,i)=>`<tr><td>${i+1}</td><td class="l"><b>${esc(t.name)}</b></td><td><bdi>${t.cls.sort(byCls).join('، ')}</bdi></td><td>${t.n}</td><td class="${toneCls(t.ach)}"><b>${f(t.ach)}</b></td><td>${f(t.pass)}</td><td>${f(t.exc)}</td><td class="${t.fail?'c-fail':''}">${t.fail}</td><td>${certSg(certD(t.ach,sa))}</td></tr>`).join(''),'','dense'); }).join('');
     const lowT=TT.filter(t=>certD(t.ach,subAvg(t.l))<=-2);
     body+=`<div class="sub-h">قراءة نتائج المعلمين</div><ul class="ul"><li>أعلى المعلمين تحصيلاً: ${TT.slice().sort((a,b)=>b.ach-a.ach).slice(0,3).map(t=>`${esc(t.name)} — ${esc(t.l)} (${certP(t.ach)})`).join('، ')}.</li>${lowT.length?`<li>معلمون دون متوسط مادتهم بنقطتين فأكثر: ${lowT.map(t=>`${esc(t.name)} — ${esc(t.l)} (${r1(certD(t.ach,subAvg(t.l)))})`).join('، ')}؛ يُقترح لهم دعم ومتابعة من المنسق.</li>`:'<li>لا يوجد معلم يقل عن متوسط مادته بنقطتين فأكثر.</li>'}</ul>`;
@@ -7453,7 +7470,7 @@ function pCert(){
       rr.map((r,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(r.s.name)}</td>${ls.map(l=>{ const c=r.cells[l]; return `<td class="${c&&c.v!=null&&!c.pass?'c-fail':''}">${!c?'—':c.special?`<small>${esc(c.special)}</small>`:c.missing?'<small class="c-mut">غير مرصود</small>':certFmt(c.v)}</td>`; }).join('')}<td><b>${certFmt(r.total)}</b></td><td class="${toneCls(r.pct)}"><b>${f(r.pct)}</b></td><td>${r.eligible?`<b>${(rk.find(x=>x.s===r.s)||{}).rank}</b>`:'<small class="c-mut">—</small>'}</td></tr>`).join(''),'','dense')
       +'<p class="note">الترتيب للناجحين في جميع المواد المرصودة كل درجاتهم، والمتساوون في المجموع يتقاسمون المركز.</p>'); }
   else h+='<p class="note noprint">لعرض كشف درجات شعبة بعينها، اختر الشعبة من الشريط العلوي.</p>';
-  return `<div class="sheet">${RH('تحليل درجات الشهادة', `${P.label} — الدرجة من ${P.max} كما تظهر في شهادة الطالب`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'cert')}${certDerNote(M)}${h}${certSigs()}</div>`;
+  return `<div class="sheet cert-sheet">${RH('تحليل درجات الشهادة', `${P.label} — الدرجة من ${P.max} كما تظهر في شهادة الطالب`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'cert')}${certDerNote(M)}${h}${certSigs()}</div>`;
 }
 
 // ---------- أوائل الشعب والصفوف والمدرسة ----------
@@ -7472,7 +7489,7 @@ function pCertTop(){
   h+=sec(`أوائل الشعب (المراكز 1–${CERT_TOP.cls})`, T('<th>الشعبة</th><th>المركز</th><th class="l">اسم الطالب</th><th>المجموع</th><th>النسبة</th>',
     classes.map(c=>{ const t=certTopN(rows.filter(r=>r.s.cls===c),CERT_TOP.cls); if(!t.length) return `<tr><td><b>${esc(c)}</b></td><td colspan="4" class="c-mut">لا يوجد طلاب مؤهلون</td></tr>`;
       return t.map((x,i)=>`<tr class="${i===0?'grp-first':''}">${i===0?`<td rowspan="${t.length}"><b>${esc(c)}</b></td>`:''}<td><b>${x.rank}</b></td><td class="nm">${esc(x.s.name)}</td><td><b>${certFmt(x.total)}</b> <small class="c-mut">/ ${x.max}</small></td><td class="c-exc"><b>${f(x.pct)}</b></td></tr>`).join(''); }).join(''),'','dense'));
-  return `<div class="sheet">${RH('أوائل الشعب والمراحل', `للتكريم — ${P.label} (درجات الشهادة)`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'certtop')}${certDerNote(M)}${h}${certSigs()}</div>`;
+  return `<div class="sheet cert-sheet">${RH('أوائل الشعب والمراحل', `للتكريم — ${P.label} (درجات الشهادة)`, [['العام الدراسي',currentYear],['الفترة',P.label],['النطاق',scopeName()]])}${certTools(av,P,'certtop')}${certDerNote(M)}${h}${certSigs()}</div>`;
 }
 
 Object.assign(ACT,{
